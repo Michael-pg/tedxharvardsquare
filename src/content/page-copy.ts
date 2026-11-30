@@ -14,6 +14,7 @@
 export const pageCopy = {
   homePage: {
     heroSubscribeLabel: "Subscribe",
+    heroTicketsLabel: "Early Access",
     heroFlagshipLabel: "Explore Flagship",
     motto:
       "The right idea, heard by the right person, at the right moment, can change the course of a life, a company, or a policy. We exist to create those moments, on stage and in every room we build year-round.",

@@ -62,7 +62,8 @@ export const homePage = defineType({
     section("library", "Not shown yet"),
   ],
   fields: [
-    copyField("heroSubscribeLabel", "Subscribe button", "Opens the newsletter sign-up link (Site settings → Contact & social).", { fieldset: "hero" }),
+    copyField("heroSubscribeLabel", "Subscribe button", "Shown until the edition has a ticket link. Opens the newsletter sign-up link (Site settings → Contact & social).", { fieldset: "hero" }),
+    copyField("heroTicketsLabel", "Tickets button", "Replaces the Subscribe button once the current edition has a ticket link (Flagship → Editions → Ticket link), and opens it.", { fieldset: "hero" }),
     copyField("heroFlagshipLabel", "Flagship button", "Links to the Flagship page.", { fieldset: "hero" }),
     copyField(
       "motto",

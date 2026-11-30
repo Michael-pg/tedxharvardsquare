@@ -51,6 +51,8 @@ export default async function Home() {
   ]);
 
   const headline = edition?.theme ?? site.tagline;
+  const heroHref = edition?.ticketUrl ?? site.newsletterUrl;
+  const heroLabel = edition?.ticketUrl ? copy.heroTicketsLabel : copy.heroSubscribeLabel;
   const venueKnown = edition?.venue && edition.venue.name !== "Venue TBA";
   // The edition and its date; the venue is left to the Flagship section below.
   const editionLine = edition
@@ -102,7 +104,8 @@ export default async function Home() {
           )}
           <div className="mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-16">
             <div data-intro data-animate data-dot-clear className="flex flex-wrap gap-2">
-              {site.newsletterUrl && <SquareLink href={site.newsletterUrl}>{copy.heroSubscribeLabel}</SquareLink>}
+              {/* Tickets once the edition has a ticket link, the newsletter until then. */}
+              {heroHref && <SquareLink href={heroHref}>{heroLabel}</SquareLink>}
               <SquareLink href="/flagship" variant="secondary">
                 {copy.heroFlagshipLabel}
               </SquareLink>
