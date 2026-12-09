@@ -33,7 +33,7 @@ export function CambridgeTime() {
   );
 }
 
-export function BackToTop() {
+export function BackToTop({ label }: { label: string }) {
   const reducedMotion = useReducedMotion();
   return (
     <button
@@ -41,7 +41,7 @@ export function BackToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
       className="group inline-flex min-h-6 items-center gap-2 text-small text-ink-300 transition-colors duration-fast hover:text-foreground"
     >
-      Back to top
+      {label}
       <ArrowUp
         aria-hidden="true"
         className="size-4 transition-transform duration-fast ease-out-quart group-hover:-translate-y-0.5"

@@ -30,7 +30,15 @@ const formatLabel: Record<HouseEvent["format"], string | undefined> = {
  * rows open the event's Luma page to RSVP; past rows are a record, with the
  * cover photo when there is one.
  */
-export function HouseEvents({ events, past = false }: { events: HouseEvent[]; past?: boolean }) {
+export function HouseEvents({
+  events,
+  rsvpLabel,
+  past = false,
+}: {
+  events: HouseEvent[];
+  rsvpLabel: string;
+  past?: boolean;
+}) {
   return (
     <ul className="border-t border-rule">
       {events.map((event) => {
@@ -62,7 +70,7 @@ export function HouseEvents({ events, past = false }: { events: HouseEvent[]; pa
             )}
             {!past && event.registrationUrl && (
               <span className="flex shrink-0 items-center gap-2 text-small font-medium">
-                <span className="hidden sm:inline">RSVP</span>
+                <span className="hidden sm:inline">{rsvpLabel}</span>
                 <ArrowUpRight
                   aria-hidden="true"
                   className="size-4 transition-transform duration-fast ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

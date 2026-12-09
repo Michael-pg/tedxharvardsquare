@@ -1,26 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/legal-page";
-import { getSiteSettings } from "@/content";
+import { getPolicyPage, getSiteSettings } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 
-export function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPolicyPage("termsPage");
   return pageMetadata({
-    title: "Terms of Use",
+    title: page.title?.trim() || "Terms of Use",
     description:
+      page.seoDescription?.trim() ||
       "The terms that apply when you use the TEDxHarvardSquare website or attend one of our events.",
     path: "/terms",
   });
 }
 
 export default async function TermsPage() {
-  const site = await getSiteSettings();
+  const [site, page] = await Promise.all([getSiteSettings(), getPolicyPage("termsPage")]);
   const email = (
     <a href={`mailto:${site.contactEmail}?subject=Terms`}>{site.contactEmail}</a>
   );
 
   return (
     <LegalPage
+      page={page}
       title="Terms of Use"
       updated="September 25, 2026"
       intro={

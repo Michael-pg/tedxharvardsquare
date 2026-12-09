@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("aboutPage");
-  return pageMetadata({ title: "About", description: copy.seoDescription, path: "/about" });
+  return pageMetadata({ title: copy.title, description: copy.seoDescription, path: "/about" });
 }
 
 const focusOf = (image: ImageContent) => `${(image.focus?.x ?? 0.5) * 100}% ${(image.focus?.y ?? 0.5) * 100}%`;

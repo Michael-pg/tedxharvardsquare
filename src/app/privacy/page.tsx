@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal-page";
-import { getSiteSettings } from "@/content";
+import { getPolicyPage, getSiteSettings } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 
-export function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPolicyPage("privacyPage");
   return pageMetadata({
-    title: "Privacy Policy",
+    title: page.title?.trim() || "Privacy Policy",
     description:
+      page.seoDescription?.trim() ||
       "How TEDxHarvardSquare collects, uses, and protects personal information across this website, our newsletter, and our events.",
     path: "/privacy",
   });
 }
 
 export default async function PrivacyPage() {
-  const site = await getSiteSettings();
+  const [site, page] = await Promise.all([getSiteSettings(), getPolicyPage("privacyPage")]);
   const email = (
     <a href={`mailto:${site.contactEmail}?subject=Privacy`}>{site.contactEmail}</a>
   );
 
   return (
     <LegalPage
+      page={page}
       title="Privacy Policy"
       updated="October 15, 2026"
       intro={

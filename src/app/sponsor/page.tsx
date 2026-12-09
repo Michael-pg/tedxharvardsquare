@@ -10,8 +10,8 @@ import { getHomePage, getMenuImages, getPageCopy, getPartners, getSiteSettings, 
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const copy = await getPageCopy("sponsorPage");
-  return pageMetadata({ title: "Sponsor", description: copy.seoDescription, path: "/sponsor" });
+  const [copy, labels] = await Promise.all([getPageCopy("sponsorPage"), getPageCopy("siteSettings")]);
+  return pageMetadata({ title: labels.navSponsor, description: copy.seoDescription, path: "/sponsor" });
 }
 
 /**
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * TEDx licence requires for partner logos, which may not appear on the
  * homepage; logos stay smaller than the event's own (see `PartnerWall`).
  *
- * All on black: the headline, a wide photo, the pitch set beside two photos of
+ * All on black: the headline and a first ask, a wide photo, the pitch set beside two photos of
  * the room, current partners, then the ask.
  */
 /** A photo of the room at a fixed crop, square to the grid. */
@@ -63,6 +63,9 @@ export default async function SponsorPage() {
           <SplitReveal as="h1" by="words" onScroll={false} className="max-w-5xl text-display font-medium text-balance">
             {page?.headline ?? "Sponsor"}
           </SplitReveal>
+          <Reveal className="mt-10 md:mt-12">
+            <SquareLink href={copy.ctaUrl}>{copy.heroCtaLabel}</SquareLink>
+          </Reveal>
         </header>
 
         {photo && (
@@ -131,7 +134,7 @@ export default async function SponsorPage() {
             <span id="sponsor-ask">{copy.ask}</span>
           </Reveal>
           <Reveal className="mt-12 flex flex-col items-center gap-5">
-            <SquareLink href={mailto}>{copy.ctaLabel}</SquareLink>
+            <SquareLink href={copy.ctaUrl}>{copy.ctaLabel}</SquareLink>
             <a
               href={mailto}
               className="text-body text-ink-300 underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-foreground hover:decoration-brand"

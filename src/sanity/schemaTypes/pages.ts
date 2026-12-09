@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType, type FieldDefinition } from "sanity";
-import { CircleHelp, FileText, Handshake, House, Mic, Sparkles, Sofa } from "lucide-react";
+import { Accessibility, CircleHelp, FileText, Handshake, House, Lock, Mic, Scale, ShieldCheck, Sparkles, Sofa } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 /**
  * One document per page, each listed under Pages in the sidebar. Fields run in
@@ -46,6 +47,12 @@ const seoField = defineField({
   fieldset: "seo",
   description: "What search engines and link previews show under the page title. One or two sentences.",
 });
+const shareTaglineField = copyField(
+  "shareTagline",
+  "Link preview tagline",
+  "The small line above the page title on the image shown when the page is shared.",
+  { fieldset: "seo" },
+);
 const seoSection = section("seo", "Search & sharing");
 
 export const homePage = defineType({
@@ -143,6 +150,7 @@ export const flagshipPage = defineType({
       "The line under the placeholder portraits. The edition's own Speakers note, if set, takes its place.",
       { fieldset: "speakers" },
     ),
+    copyField("tbaLabel", "Under each placeholder portrait", "", { fieldset: "speakers" }),
     copyField("notifyLabel", "Notify button", "Opens the newsletter sign-up link.", { fieldset: "speakers" }),
     copyField("pastTalksLabel", "Past talks button", "Links to the Speakers page.", { fieldset: "speakers" }),
     copyField("mapsLabel", "Map button", "Opens the venue's address in Maps.", { fieldset: "venue" }),
@@ -194,10 +202,12 @@ export const housePage = defineType({
     copyField("calendarLabel", "Luma button", "Shown when events are listed. Opens the Luma calendar link (Site settings → Contact & social).", { fieldset: "upcoming" }),
     copyField("followLabel", "Luma button, when nothing is announced", "", { fieldset: "upcoming" }),
     copyField("subscribeLabel", "Subscribe button", "Opens the newsletter sign-up link.", { fieldset: "upcoming" }),
+    copyField("rsvpLabel", "RSVP label", "Beside each upcoming event that has a registration link.", { fieldset: "upcoming" }),
     copyField("pastHeading", "Heading", "Shown once an event has gone by.", { fieldset: "past" }),
     copyField("followHeading", "Heading", "", { fieldset: "follow" }),
     copyField("followBody", "Text", "", { fieldset: "follow", rows: 2 }),
     seoField,
+    shareTaglineField,
   ],
   preview: { prepare: () => ({ title: "House" }) },
 });
@@ -221,7 +231,9 @@ export const speakersPage = defineType({
     copyField("flagshipLabel", "Button", "Links to the Flagship page.", { fieldset: "next" }),
     copyField("alsoOnStageHeading", "Performers heading", "Above each edition's performers.", { fieldset: "archive" }),
     copyField("emptyArchive", "When the archive is empty", "", { fieldset: "archive" }),
+    copyField("backLabel", "Back link on each speaker's page", "Returns to the Speakers page.", { fieldset: "archive" }),
     seoField,
+    shareTaglineField,
   ],
   preview: { prepare: () => ({ title: "Speakers" }) },
 });
@@ -231,7 +243,7 @@ export const sponsorPage = defineType({
   title: "Sponsor",
   type: "document",
   icon: Handshake,
-  description: `The pitch on /sponsor. Partner logos come from Partners; the email from Site settings → Contact & social. The note under the button is fixed by the TEDx licence. ${EMPTY_FALLS_BACK}`,
+  description: `The pitch on /sponsor. Partner logos come from Partners; the email under the button from Site settings → Contact & social. The note under the button is fixed by the TEDx licence. ${EMPTY_FALLS_BACK}`,
   fieldsets: [
     section("header", "Header"),
     section("pitch", "Pitch"),
@@ -247,6 +259,7 @@ export const sponsorPage = defineType({
       description: "The large opening line, e.g. \"Ideas worth spreading need people willing to back them.\"",
       validation: (r) => r.required(),
     }),
+    copyField("heroCtaLabel", "Button", "Under the headline. Opens the same link as the button in The ask.", { fieldset: "header" }),
     defineField({
       name: "photo",
       type: "accessibleImage",
@@ -274,8 +287,17 @@ export const sponsorPage = defineType({
     copyField("partnersHeading", "Heading", "Shown once a partner has a logo.", { fieldset: "partners" }),
     copyField("partnersIntro", "Intro", "", { fieldset: "partners", rows: 2 }),
     copyField("ask", "Closing question", "The heading above the button.", { fieldset: "ask" }),
-    copyField("ctaLabel", "Button", "Opens an email to the contact address in Site settings.", { fieldset: "ask" }),
+    copyField("ctaLabel", "Button", "Opens the button link below in a new tab.", { fieldset: "ask" }),
+    defineField({
+      name: "ctaUrl",
+      title: "Button link",
+      type: "url",
+      fieldset: "ask",
+      description: "Where this button and the one under the headline go: the donation page. If empty, the Arts & Business Council page is used.",
+      validation: (r) => r.uri({ scheme: ["https", "http"] }),
+    }),
     seoField,
+    shareTaglineField,
   ],
   preview: { prepare: () => ({ title: "Sponsor" }) },
 });
@@ -306,6 +328,7 @@ export const aboutPage = defineType({
     copyField("teamHeading", "Heading", "", { fieldset: "team" }),
     copyField("teamIntro", "Intro", "", { fieldset: "team", rows: 2 }),
     seoField,
+    shareTaglineField,
   ],
   preview: { prepare: () => ({ title: "About" }) },
 });
@@ -324,8 +347,96 @@ export const faqPage = defineType({
     copyField("contactBody", "Text", "", { fieldset: "contact", rows: 2 }),
     copyField("contactLabel", "Button", "Opens an email to the contact address in Site settings.", { fieldset: "contact" }),
     seoField,
+    shareTaglineField,
   ],
   preview: { prepare: () => ({ title: "FAQ" }) },
 });
 
-export const pageTypes = [homePage, flagshipPage, housePage, speakersPage, sponsorPage, aboutPage, faqPage];
+/**
+ * Rich text for the policy pages: paragraphs, section headings, bullet lists,
+ * bold, and links (web, email or a page on this site, e.g. /privacy).
+ */
+const policyText = (name: string, title: string, description: string, fieldset: string) =>
+  defineField({
+    name,
+    title,
+    description,
+    type: "array",
+    fieldset,
+    of: [
+      defineArrayMember({
+        type: "block",
+        styles: [
+          { title: "Paragraph", value: "normal" },
+          { title: "Section heading", value: "h2" },
+        ],
+        lists: [{ title: "Bullets", value: "bullet" }],
+        marks: {
+          decorators: [
+            { title: "Bold", value: "strong" },
+            { title: "Italic", value: "em" },
+          ],
+          annotations: [
+            defineArrayMember({
+              name: "link",
+              type: "object",
+              title: "Link",
+              fields: [
+                defineField({
+                  name: "href",
+                  title: "Link to",
+                  type: "url",
+                  description: "A web address, mailto:someone@example.com, or a page on this site such as /privacy.",
+                  validation: (r) => r.required().uri({ scheme: ["http", "https", "mailto"], allowRelative: true }),
+                }),
+              ],
+            }),
+          ],
+        },
+      }),
+    ],
+  });
+
+/** One of the policy pages linked from the footer: title, date, intro, then the text. */
+const policyPage = (name: string, title: string, icon: LucideIcon) =>
+  defineType({
+    name,
+    title,
+    type: "document",
+    icon,
+    description: `The ${title} page, linked from the footer. Update the date whenever the text changes. Leave a field empty to use the site's built-in text.`,
+    fieldsets: [section("header", "Header"), section("text", "Text"), seoSection],
+    fields: [
+      copyField("title", "Title", "", { fieldset: "header" }),
+      defineField({
+        name: "updated",
+        title: "Last updated",
+        type: "date",
+        fieldset: "header",
+        description: "Shown above the title.",
+      }),
+      policyText("intro", "Intro", "Set large, under the title.", "header"),
+      policyText("body", "Text", "Use Section heading for each section's title.", "text"),
+      seoField,
+    ],
+    preview: { prepare: () => ({ title }) },
+  });
+
+export const codeOfConductPage = policyPage("codeOfConductPage", "Code of conduct", ShieldCheck);
+export const accessibilityPage = policyPage("accessibilityPage", "Accessibility", Accessibility);
+export const privacyPage = policyPage("privacyPage", "Privacy Policy", Lock);
+export const termsPage = policyPage("termsPage", "Terms of Use", Scale);
+
+export const pageTypes = [
+  homePage,
+  flagshipPage,
+  housePage,
+  speakersPage,
+  sponsorPage,
+  aboutPage,
+  faqPage,
+  codeOfConductPage,
+  accessibilityPage,
+  privacyPage,
+  termsPage,
+];

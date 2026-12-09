@@ -196,7 +196,7 @@ export default async function FlagshipPage() {
             ) : (
               <>
                 <Reveal>
-                  <LineupPlaceholder images={placeholders} />
+                  <LineupPlaceholder images={placeholders} label={words.tbaLabel} />
                 </Reveal>
                 <Reveal className="mt-12 flex flex-wrap items-center justify-between gap-6">
                   <p className="text-lead text-muted">{copy?.speakersNote ?? words.lineupNote}</p>

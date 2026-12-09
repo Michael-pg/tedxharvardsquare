@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getArchiveSpeaker, getSiteSettings, getSpeakerArchive } from "@/content";
+import { getArchiveSpeaker, getPageCopy, getSiteSettings, getSpeakerArchive } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 import { speakerJsonLd } from "@/lib/structured-data";
 import { youTubeId } from "@/lib/youtube";
@@ -48,7 +48,12 @@ export async function generateMetadata({ params }: PageProps<"/speakers/[slug]">
  */
 export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug]">) {
   const { slug } = await params;
-  const [site, speaker, archive] = await Promise.all([getSiteSettings(), getArchiveSpeaker(slug), getSpeakerArchive()]);
+  const [site, speaker, archive, copy] = await Promise.all([
+    getSiteSettings(),
+    getArchiveSpeaker(slug),
+    getSpeakerArchive(),
+    getPageCopy("speakersPage"),
+  ]);
   if (!speaker) notFound();
 
   const videoId = youTubeId(speaker.talk?.videoUrl);
@@ -64,7 +69,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
           className="group mb-16 inline-flex min-h-6 items-center gap-2 text-small text-muted transition-colors duration-fast hover:text-foreground md:mb-24"
         >
           <ArrowLeft aria-hidden className="size-4 transition-transform duration-fast group-hover:-translate-x-0.5" />
-          All speakers
+          {copy.backLabel}
         </Link>
 
         <article className="grid gap-12 md:grid-cols-12 md:gap-x-8">

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, timing } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { INTRO, introPending, markVisit } from "@/lib/intro";
-import { barNav, menuPrimary, menuSecondary } from "@/content/navigation";
+import type { MenuItem, NavItem } from "@/content/navigation";
 import type { MenuImageKey, MenuImages } from "@/content/types";
 import { cn } from "@/lib/utils";
 import { FooterGlow } from "./footer-glow";
@@ -35,10 +35,15 @@ const CLIP_TOP = "inset(0% 0% 100% 0%)";
  * swapped per link on hover; phones skip it and give the space to the links.
  */
 export function Nav({
-  contactEmail,
+  barNav,
+  menuPrimary,
+  secondary,
   menuImages,
 }: {
-  contactEmail: string;
+  barNav: NavItem[];
+  menuPrimary: MenuItem[];
+  /** The menu's small links, Contact included. */
+  secondary: NavItem[];
   menuImages: MenuImages;
 }) {
   const [open, setOpen] = useState(false);
@@ -59,7 +64,6 @@ export function Nav({
   const imageKeys = (Object.keys(menuImages) as ImageKey[]).filter((key) => menuImages[key]);
   const imageFor = (key: MenuImageKey | null): ImageKey =>
     key && menuImages[key] ? key : "general";
-  const secondary = [...menuSecondary, { label: "Contact", href: `mailto:${contactEmail}` }];
 
   // Entrance: the bar drops in after the hero copy has begun to settle; on
   // home, after the loader when it plays.

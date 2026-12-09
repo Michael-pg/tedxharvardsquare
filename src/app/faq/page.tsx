@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("faqPage");
-  return pageMetadata({ title: "FAQ", description: copy.seoDescription, path: "/faq" });
+  return pageMetadata({ title: copy.title, description: copy.seoDescription, path: "/faq" });
 }
 
 /**
