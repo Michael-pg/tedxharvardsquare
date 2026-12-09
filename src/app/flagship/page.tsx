@@ -10,6 +10,7 @@ import { SpeakerNames } from "@/components/flagship/speaker-names";
 import { TopicMarquee } from "@/components/flagship/topic-marquee";
 import { Venue } from "@/components/flagship/venue";
 import { TheDay } from "@/components/flagship/the-day";
+import { Connections, type Connection } from "@/components/flagship/connections";
 import { SquareLink } from "@/components/ui/square-link";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
@@ -85,7 +86,7 @@ const toRow = (edition: PastEdition): PastEditionRow => ({
  * Flagship: the annual conference, led by the current edition. The poster
  * (name, theme, date, venue); the day (the reasons to come as photos, each
  * with a fact); the lineup; the topics as a moving band; the venue with the
- * ticket ask; then past editions. Kept short above Speakers so the lineup sits
+ * ticket ask; past editions; the people in the room. Kept short above Speakers so the lineup sits
  * near the top once announced. The content comes from the edition in Studio,
  * and any part left empty is simply not shown; the headings and buttons from
  * Pages → Flagship (`words`).
@@ -136,6 +137,14 @@ export default async function FlagshipPage() {
       </div>
     </>
   );
+
+  const connections: Connection[] = [
+    { title: words.connectionsHouseTitle, body: words.connectionsHouseBody, href: "/house" },
+    { title: words.connectionsSponsorTitle, body: words.connectionsSponsorBody, href: "/sponsor" },
+    ...(site.newsletterUrl
+      ? [{ title: words.connectionsListTitle, body: words.connectionsListBody, href: site.newsletterUrl }]
+      : []),
+  ];
 
   // Past speakers' portraits, printed past recognition, stand in for the lineup.
   const placeholders = archive.flatMap((s) => (s.headshot?.src ? [s.headshot] : [])).slice(0, 4);
@@ -235,6 +244,16 @@ export default async function FlagshipPage() {
             <EditionList editions={pastEditions.map(toRow)} watchLabel={words.watchTalksLabel} />
           </section>
         )}
+
+        {/* The people in the room, and the ways to stay among them. */}
+        <section aria-labelledby="connections-title" className="border-t border-rule px-6 py-24 md:py-40">
+          <Connections
+            heading={words.connectionsHeading}
+            body={words.connectionsBody}
+            image={copy?.audienceImage}
+            links={connections}
+          />
+        </section>
 
         {/* Tickets on their own only when there is no venue to set them in. */}
         {edition && !showVenue && (
