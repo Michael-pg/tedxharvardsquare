@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getPageCopy, getSiteSettings } from "@/content";
-import { footerNav, policyNav, type NavItem } from "@/content/navigation";
+import { navigation, type NavItem } from "@/content/navigation";
 import { TEDX_PROGRAM_URL } from "@/content/tedx";
 import { SquareLink } from "@/components/ui/square-link";
 import { FooterGlow } from "./footer-glow";
@@ -62,24 +62,26 @@ function Column({ title, links }: { title: string; links: NavItem[] }) {
  * Buttons are the site's square ones.
  *
  * Everything editable (the sign-up copy, contact, social, newsletter)
- * comes from site settings; the page structure comes from `navigation.ts`.
+ * comes from site settings, link labels included; the routes come from
+ * `navigation.ts`.
  */
 export async function SiteFooter() {
-  const [site, copy] = await Promise.all([getSiteSettings(), getPageCopy("footer")]);
+  const [site, copy] = await Promise.all([getSiteSettings(), getPageCopy("siteSettings")]);
 
+  const nav = navigation(copy);
   const follow: NavItem[] = [
     ...site.social,
-    ...(site.newsletterUrl ? [{ label: "Substack", href: site.newsletterUrl }] : []),
-    ...(site.lumaUrl ? [{ label: "Luma", href: site.lumaUrl }] : []),
+    ...(site.newsletterUrl ? [{ label: copy.substackLabel, href: site.newsletterUrl }] : []),
+    ...(site.lumaUrl ? [{ label: copy.lumaLabel, href: site.lumaUrl }] : []),
   ];
   const columns = [
-    footerNav[0],
+    nav.programs,
     {
-      ...footerNav[1],
-      links: [...footerNav[1].links, { label: "Contact", href: `mailto:${site.contactEmail}` }],
+      ...nav.organization,
+      links: [...nav.organization.links, { label: copy.navContact, href: `mailto:${site.contactEmail}` }],
     },
-    { title: "Follow", links: follow },
-    { title: "Policies", links: policyNav },
+    { title: copy.followHeading, links: follow },
+    { title: copy.policiesHeading, links: nav.policies },
   ];
 
   const signUps = [
@@ -123,7 +125,7 @@ export async function SiteFooter() {
 
         <div className="relative flex flex-col gap-3 px-6 md:flex-row md:items-center md:justify-between">
           <CambridgeTime />
-          <BackToTop />
+          <BackToTop label={copy.backToTopLabel} />
           <p className="text-small text-muted">
             © {new Date().getFullYear()} {site.name} · Created by{" "}
             <a

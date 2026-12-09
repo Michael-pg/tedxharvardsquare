@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal-page";
-import { getSiteSettings } from "@/content";
+import { getPolicyPage, getSiteSettings } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 
-export function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPolicyPage("codeOfConductPage");
   return pageMetadata({
-    title: "Code of Conduct",
+    title: page.title?.trim() || "Code of Conduct",
     description:
+      page.seoDescription?.trim() ||
       "The standard of behavior we expect from everyone at TEDxHarvardSquare events — attendees, speakers, partners, volunteers, and organizers — and how to report a problem.",
     path: "/code-of-conduct",
   });
 }
 
 export default async function CodeOfConductPage() {
-  const site = await getSiteSettings();
+  const [site, page] = await Promise.all([getSiteSettings(), getPolicyPage("codeOfConductPage")]);
   const email = (
     <a href={`mailto:${site.contactEmail}?subject=Code%20of%20Conduct`}>
       {site.contactEmail}
@@ -22,6 +24,7 @@ export default async function CodeOfConductPage() {
 
   return (
     <LegalPage
+      page={page}
       title="Code of Conduct"
       updated="September 25, 2026"
       intro={

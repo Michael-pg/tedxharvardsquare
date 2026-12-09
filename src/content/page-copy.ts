@@ -27,6 +27,7 @@ export const pageCopy = {
     ticketsLabel: "Get tickets",
     speakersHeading: "Speakers",
     lineupNote: "Lineup coming soon.",
+    tbaLabel: "To be announced",
     notifyLabel: "Get notified",
     pastTalksLabel: "Watch past talks",
     mapsLabel: "Open in Maps",
@@ -48,8 +49,10 @@ export const pageCopy = {
     followLabel: "Follow on Luma",
     subscribeLabel: "Subscribe",
     pastHeading: "Past",
+    rsvpLabel: "RSVP",
     seoDescription:
       "House is TEDxHarvardSquare's year-round programming in Cambridge: salons, founder dinners, AMAs and workshops between Flagship editions.",
+    shareTagline: "Year-round programming in Cambridge",
   },
   speakersPage: {
     title: "Speakers",
@@ -59,10 +62,13 @@ export const pageCopy = {
     flagshipLabel: "About the Flagship",
     alsoOnStageHeading: "Also on stage",
     emptyArchive: "The speaker archive is being assembled.",
+    backLabel: "All speakers",
     seoDescription:
       "Meet the innovators, scientists, founders, and leaders who have taken the TEDxHarvardSquare stage. Exploring AI, biotech, climate, equity, and human potential.",
+    shareTagline: "Talks from the TEDxHarvardSquare stage",
   },
   sponsorPage: {
+    heroCtaLabel: "Become a sponsor",
     partnersHeading: "Our partners",
     partnersIntro: "With thanks to the partners who make each edition possible.",
     ask: "Interested in partnering with TEDxHarvardSquare?",
@@ -70,6 +76,7 @@ export const pageCopy = {
     ctaUrl: "https://artsandbusinesscouncil.org/donations/tedxharvard-square/",
     seoDescription:
       "Partner with TEDxHarvardSquare: support an independently organized TEDx event and the community of founders, researchers, creators and leaders around it.",
+    shareTagline: "Partner with TEDxHarvardSquare",
   },
   aboutPage: {
     title: "About",
@@ -78,6 +85,7 @@ export const pageCopy = {
     body: "TEDxHarvardSquare runs an annual Flagship conference in Cambridge, Massachusetts, and House, our year-round programming between editions. It is independently organized under license from TED.",
     seoDescription:
       "TEDxHarvardSquare is an independently organized TEDx event in Cambridge, Massachusetts: an annual Flagship conference and House, our year-round programming.",
+    shareTagline: "An independently organized TEDx event",
   },
   faqPage: {
     title: "FAQ",
@@ -88,11 +96,31 @@ export const pageCopy = {
     contactLabel: "Email us",
     seoDescription:
       "Answers to your questions about TEDxHarvardSquare — from tickets and venue logistics to accessibility, food, photography, and how to stay connected after the event.",
+    shareTagline: "Tickets, venue, accessibility and more",
   },
-  footer: {
+  /** Shared by every page: stored on Site settings rather than a page document. */
+  siteSettings: {
     footerHeading: "Stay in the room.",
     footerBody: "First word on Flagship tickets, House events, and new talks.",
     footerSubscribeLabel: "Subscribe",
+    programsHeading: "Programs",
+    organizationHeading: "Organization",
+    followHeading: "Follow",
+    policiesHeading: "Policies",
+    substackLabel: "Substack",
+    lumaLabel: "Luma",
+    backToTopLabel: "Back to top",
+    navFlagship: "Flagship",
+    navHouse: "House",
+    navSpeakers: "Speakers",
+    navSponsor: "Sponsor",
+    navAbout: "About",
+    navFaq: "FAQ",
+    navContact: "Contact",
+    navCodeOfConduct: "Code of conduct",
+    navAccessibility: "Accessibility",
+    navPrivacy: "Privacy",
+    navTerms: "Terms",
   },
 } as const;
 

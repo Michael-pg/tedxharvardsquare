@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("speakersPage");
-  return pageMetadata({ title: "Speakers", description: copy.seoDescription, path: "/speakers" });
+  return pageMetadata({ title: copy.title, description: copy.seoDescription, path: "/speakers" });
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });

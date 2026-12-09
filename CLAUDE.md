@@ -103,6 +103,11 @@ Each page's headings, intros and button labels are under **Pages** in Studio
 licence fixes word for word stays in code (`src/content/tedx.ts`).
 `scripts/seed-page-copy.ts` filled them and only sets empty fields, so it is
 safe to re-run after adding a key.
+Menu, footer and link labels live on Site settings the same way (`siteSettings`
+in `page-copy.ts`). The four policy pages (Code of conduct, Accessibility,
+Privacy, Terms) are rich text under Pages; their built-in JSX shows only where
+a Studio field is empty. `scripts/seed-policy-pages.ts` copied that JSX into
+Studio and also only sets empty fields.
 
 Published content revalidates every 60 seconds, so Studio edits go live
 without a redeploy.

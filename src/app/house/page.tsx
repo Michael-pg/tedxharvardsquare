@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("housePage");
-  return pageMetadata({ title: "House", description: copy.seoDescription, path: "/house" });
+  return pageMetadata({ title: copy.title, description: copy.seoDescription, path: "/house" });
 }
 
 /**
@@ -49,7 +49,7 @@ export default async function HousePage() {
           </Reveal>
           {upcoming.length > 0 ? (
             <Reveal>
-              <HouseEvents events={upcoming} />
+              <HouseEvents events={upcoming} rsvpLabel={copy.rsvpLabel} />
             </Reveal>
           ) : (
             <Reveal className="border-t border-rule pt-10">
@@ -76,7 +76,7 @@ export default async function HousePage() {
               {copy.pastHeading}
             </Reveal>
             <Reveal>
-              <HouseEvents events={past} past />
+              <HouseEvents events={past} rsvpLabel={copy.rsvpLabel} past />
             </Reveal>
           </section>
         )}

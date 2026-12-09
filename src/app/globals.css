@@ -192,7 +192,8 @@ body {
     line-height: var(--text-body--line-height);
     color: var(--color-ink-200);
   }
-  .prose > section + section {
+  .prose > section + section,
+  .prose > h2:not(:first-child) {
     margin-top: --spacing(16);
   }
   .prose h2 {

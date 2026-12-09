@@ -6,7 +6,7 @@ import type { Image as ImageContent } from "@/content";
  * four tiles printed in coarse, blurred red halftone from past portraits, so
  * the shape of a lineup is there without pretending to name anyone.
  */
-export function LineupPlaceholder({ images }: { images: ImageContent[] }) {
+export function LineupPlaceholder({ images, label }: { images: ImageContent[]; label: string }) {
   return (
     <ul aria-hidden="true" className="grid grid-cols-2 gap-6 md:grid-cols-4">
       {images.slice(0, 4).map((image) => (
@@ -21,7 +21,7 @@ export function LineupPlaceholder({ images }: { images: ImageContent[] }) {
               className="w-full"
             />
           </div>
-          <p className="text-small text-muted">To be announced</p>
+          <p className="text-small text-muted">{label}</p>
         </li>
       ))}
     </ul>

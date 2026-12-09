@@ -23,6 +23,8 @@ import type {
   MenuImages,
   PastEdition,
   Partner,
+  PolicyPage,
+  PolicyPageId,
   SiteSettings,
   Slug,
   Speaker,
@@ -156,19 +158,28 @@ export async function getSponsorPage(): Promise<SponsorPage | undefined> {
   return { ...page, photo: page.photo?.src ? page.photo : undefined };
 }
 
+/** A policy page's text from Studio; empty fields mean the page's built-in wording. */
+export async function getPolicyPage(id: PolicyPageId): Promise<PolicyPage> {
+  const page = await fetchContent<PolicyPage | null>(
+    `*[_id == $id][0]{ title, updated, "intro": coalesce(intro, []), "body": coalesce(body, []), seoDescription }`,
+    { id },
+    [id],
+  );
+  return page ?? { intro: [], body: [] };
+}
+
 /**
  * A page's headings, intros and button labels, from its document under Pages
- * in Studio (the footer's from Site settings). Any field left empty falls back
+ * in Studio (labels every page shares, from Site settings). Any field left empty falls back
  * to its default in `./page-copy`, so the page never renders a blank heading.
  */
 export async function getPageCopy<K extends PageCopyId>(id: K): Promise<PageCopy<K>> {
   const defaults: Record<string, string> = pageCopy[id];
-  const documentId = id === "footer" ? "siteSettings" : id;
   const fields = Object.keys(defaults);
   const stored = await fetchContent<Record<string, unknown> | null>(
     `*[_id == $documentId][0]{ ${fields.join(", ")} }`,
-    { documentId },
-    [documentId],
+    { documentId: id },
+    [id],
   );
   return Object.fromEntries(
     fields.map((field) => {

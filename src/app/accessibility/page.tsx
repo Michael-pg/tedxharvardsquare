@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal-page";
-import { getSiteSettings } from "@/content";
+import { getPolicyPage, getSiteSettings } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 
-export function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPolicyPage("accessibilityPage");
   return pageMetadata({
-    title: "Accessibility",
+    title: page.title?.trim() || "Accessibility",
     description:
+      page.seoDescription?.trim() ||
       "How TEDxHarvardSquare works to make this website and our events accessible, and how to request an accommodation or report a barrier.",
     path: "/accessibility",
   });
 }
 
 export default async function AccessibilityPage() {
-  const site = await getSiteSettings();
+  const [site, page] = await Promise.all([getSiteSettings(), getPolicyPage("accessibilityPage")]);
   const email = (
     <a href={`mailto:${site.contactEmail}?subject=Accessibility`}>{site.contactEmail}</a>
   );
 
   return (
     <LegalPage
+      page={page}
       title="Accessibility"
       updated="September 25, 2026"
       intro={

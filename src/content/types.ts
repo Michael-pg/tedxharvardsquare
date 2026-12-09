@@ -1,3 +1,5 @@
+import type { PortableTextBlock } from "@portabletext/react";
+
 /**
  * Content model for TEDxHarvardSquare.
  *
@@ -250,3 +252,18 @@ export type MenuImages = { general?: Image } & Partial<Record<MenuImageKey, Imag
 
 /** Everything the site-wide chrome needs, as stored in the Studio. */
 export type SiteSettings = SiteConfig;
+
+/** The policy pages linked from the footer, each a document under Pages. */
+export type PolicyPageId = "codeOfConductPage" | "accessibilityPage" | "privacyPage" | "termsPage";
+
+/**
+ * A policy page's editable text. Every field may be empty, in which case the
+ * page renders its built-in wording. `updated` is an ISO date (YYYY-MM-DD).
+ */
+export type PolicyPage = {
+  title?: string;
+  updated?: string;
+  intro: PortableTextBlock[];
+  body: PortableTextBlock[];
+  seoDescription?: string;
+};

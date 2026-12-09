@@ -23,7 +23,7 @@ async function main() {
   const tx = client.transaction();
 
   for (const [id, defaults] of Object.entries(pageCopy)) {
-    if (id === "footer") {
+    if (id === "siteSettings") {
       tx.patch("siteSettings", (p) => p.setIfMissing(defaults));
       continue;
     }
