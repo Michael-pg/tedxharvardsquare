@@ -131,7 +131,7 @@ export default async function SponsorPage() {
             <span id="sponsor-ask">{copy.ask}</span>
           </Reveal>
           <Reveal className="mt-12 flex flex-col items-center gap-5">
-            <SquareLink href={mailto}>{copy.ctaLabel}</SquareLink>
+            <SquareLink href={copy.ctaUrl}>{copy.ctaLabel}</SquareLink>
             <a
               href={mailto}
               className="text-body text-ink-300 underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-foreground hover:decoration-brand"

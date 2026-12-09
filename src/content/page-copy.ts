@@ -67,6 +67,7 @@ export const pageCopy = {
     partnersIntro: "With thanks to the partners who make each edition possible.",
     ask: "Interested in partnering with TEDxHarvardSquare?",
     ctaLabel: "Become a sponsor",
+    ctaUrl: "https://artsandbusinesscouncil.org/donations/tedxharvard-square/",
     seoDescription:
       "Partner with TEDxHarvardSquare: support an independently organized TEDx event and the community of founders, researchers, creators and leaders around it.",
   },
