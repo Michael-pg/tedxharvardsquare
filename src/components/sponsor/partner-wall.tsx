@@ -2,9 +2,8 @@ import Image from "next/image";
 import type { Image as ImageContent, Partner } from "@/content";
 
 /**
- * Current partners, each given a wide cell of its own between hairlines, the
- * logo centred in white with the partner's name beneath. The cells give the
- * partners their weight; the logos themselves stay capped.
+ * Current partners, in a row with wide space between them: the logo in
+ * white with the partner's name beneath, both on the page's left edge.
  *
  * TEDx rules: partner logos never appear on the homepage, and wherever they
  * do appear they must be smaller than the event's own logo (the header lockup
@@ -17,7 +16,7 @@ import type { Image as ImageContent, Partner } from "@/content";
  */
 export function PartnerWall({ partners }: { partners: Partner[] }) {
   return (
-    <ul className="grid grid-cols-1 border-t border-l border-rule sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="flex flex-wrap gap-x-20 gap-y-14 md:gap-x-32">
       {partners.map((partner) => {
         const logo: ImageContent | undefined = partner.logoOnDark ?? partner.logo;
         if (!logo) return null;
@@ -33,14 +32,14 @@ export function PartnerWall({ partners }: { partners: Partner[] }) {
                 partner.logoOnDark ? "" : "brightness-0 invert"
               }`}
             />
-            <span aria-hidden className="absolute bottom-5 left-6 text-small text-muted">
+            <span aria-hidden className="text-small text-muted">
               {partner.name}
             </span>
           </>
         );
-        const cell = "group flex size-full items-center justify-center";
+        const cell = "group flex flex-col items-start gap-5";
         return (
-          <li key={partner.slug} className="relative aspect-2/1 border-r border-b border-rule">
+          <li key={partner.slug}>
             {partner.url ? (
               <a href={partner.url} target="_blank" rel="noopener noreferrer" className={cell}>
                 {body}

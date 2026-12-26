@@ -113,14 +113,9 @@ export default async function SponsorPage() {
 
         {logoPartners.length > 0 && (
           <section aria-labelledby="partners-title" className="px-6 pb-24 md:pb-40">
-            <div className="mb-10 grid grid-cols-4 gap-x-6 gap-y-6 md:mb-14 md:grid-cols-12">
-              <Reveal as="h2" className="col-span-4 self-end text-display font-medium md:col-span-8">
-                <span id="partners-title">{copy.partnersHeading}</span>
-              </Reveal>
-              <Reveal as="p" className="col-span-4 max-w-md self-end text-lead text-ink-300 md:col-span-4 md:col-start-9">
-                {copy.partnersIntro}
-              </Reveal>
-            </div>
+            <Reveal as="h2" className="mb-10 text-display font-medium md:mb-14">
+              <span id="partners-title">{copy.partnersHeading}</span>
+            </Reveal>
             <Reveal>
               <PartnerWall partners={logoPartners} />
             </Reveal>

@@ -39,7 +39,7 @@ export function SpeakerFacts({ speaker, labels }: { speaker: Speaker; labels: Sp
   return (
     <>
       {speaker.funFact ? (
-        <p className="mt-10 max-w-2xl border-t border-rule pt-6 text-lead text-pretty text-ink-200">
+        <p className="mt-10 max-w-2xl text-lead text-pretty text-ink-200">
           <span className="font-medium text-foreground">{`${labels.funFactLabel}: `}</span>
           {speaker.funFact}
         </p>

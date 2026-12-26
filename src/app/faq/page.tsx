@@ -30,9 +30,6 @@ export default async function FaqPage() {
           <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
             {copy.title}
           </SplitReveal>
-          <SplitReveal as="p" delay={0.2} onScroll={false} className="mt-8 text-lead text-ink-300">
-            {copy.intro}
-          </SplitReveal>
         </header>
 
         <div className="grid grid-cols-4 gap-x-6 gap-y-16 md:grid-cols-12">
@@ -43,9 +40,6 @@ export default async function FaqPage() {
           <aside aria-label="Contact" className="col-span-4 md:col-span-3 md:col-start-10">
             <Reveal className="flex flex-col items-start gap-6 md:sticky md:top-32">
               <p className="text-heading font-medium text-balance">{copy.contactHeading}</p>
-              <p className="text-body text-ink-300">
-                {copy.contactBody}
-              </p>
               <SquareLink href={mailto} variant="secondary">
                 {copy.contactLabel}
               </SquareLink>

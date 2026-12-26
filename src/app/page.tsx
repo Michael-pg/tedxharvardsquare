@@ -78,9 +78,6 @@ export default async function Home() {
       ? pickedTalks
       : pastArchive.filter((speaker) => speaker.talk?.title).sort((a, b) => talkRank(b) - talkRank(a))
   ).slice(0, FEATURED_TALKS);
-  // Talks already given: the next edition's lineup is in the archive too.
-  const talkCount = pastArchive.filter((speaker) => speaker.talk).length;
-  const editionCount = new Set(pastArchive.map((speaker) => speaker.editionYear)).size;
   // A speaker lit on a dark stage; the second hero frame is one.
   const flagshipPhoto = home.flagshipPhoto ?? home.heroImages[1];
   // The theme's statement, written as broken lines; here it runs as one sentence pair.
@@ -186,9 +183,6 @@ export default async function Home() {
               <div data-dot-clear className="col-span-4 flex flex-col items-start gap-6 md:col-span-5">
                 <Reveal as="h2" className="text-display font-medium text-balance">
                   {copy.talksHeading}
-                </Reveal>
-                <Reveal as="p" className="text-lead text-muted">
-                  {`${talkCount} talks from ${editionCount} ${editionCount === 1 ? "edition" : "editions"} so far.`}
                 </Reveal>
                 <Reveal className="mt-4">
                   <SquareLink href="/speakers" variant="secondary">

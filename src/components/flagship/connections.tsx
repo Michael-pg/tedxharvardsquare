@@ -4,22 +4,19 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import type { Image as ContentImage } from "@/content/types";
 
-export type Connection = { title: string; body?: string; href: string };
+export type Connection = { title: string; href: string };
 
 /**
- * The people in the room: a short statement about who comes and what happens
- * between the talks, then the ways to stay connected, set as hairline rows
- * (type and an arrow, no cards). The edition's audience photograph sits
+ * The people in the room: a heading, then the ways to stay connected as large
+ * rows (type and an arrow, a line between them, no blurbs). The edition's audience photograph sits
  * beside it when there is one.
  */
 export function Connections({
   heading,
-  body,
   image,
   links,
 }: {
   heading: string;
-  body?: string;
   image?: ContentImage;
   links: Connection[];
 }) {
@@ -41,32 +38,22 @@ export function Connections({
         </Reveal>
       )}
       <div className={image ? "col-span-4 flex flex-col gap-10 md:col-span-6 md:col-start-7" : "col-span-4 flex flex-col gap-10 md:col-span-9"}>
-        <div className="flex flex-col gap-6">
-          <Reveal as="h2" className="text-display font-medium text-balance">
-            <span id="connections-title">{heading}</span>
-          </Reveal>
-          {body && (
-            <Reveal as="p" className="max-w-xl text-lead text-ink-300">
-              {body}
-            </Reveal>
-          )}
-        </div>
+        <Reveal as="h2" className="text-display font-medium text-balance">
+          <span id="connections-title">{heading}</span>
+        </Reveal>
         {links.length > 0 && (
-          <Reveal as="ul" stagger>
+          <Reveal as="ul" stagger className="divide-y divide-rule">
             {links.map((link) => {
               const external = /^https?:\/\//.test(link.href);
               const Arrow = external ? ArrowUpRight : ArrowRight;
               return (
-                <li key={link.href} className="border-t border-rule last:border-b">
+                <li key={link.href}>
                   <Link
                     href={link.href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="group flex items-center justify-between gap-6 py-5"
                   >
-                    <span className="flex flex-col gap-1">
-                      <span className="text-heading font-medium text-balance">{link.title}</span>
-                      {link.body && <span className="max-w-md text-body text-muted">{link.body}</span>}
-                    </span>
+                    <span className="text-heading font-medium text-balance">{link.title}</span>
                     <Arrow
                       aria-hidden="true"
                       className="size-5 shrink-0 text-muted transition-colors duration-fast group-hover:text-foreground group-focus-visible:text-foreground"

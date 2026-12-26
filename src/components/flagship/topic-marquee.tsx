@@ -9,7 +9,7 @@ import type { Topic } from "@/content";
 const LOOP_SECONDS = 90;
 
 /**
- * The topics as one band of type sliding past between hairlines: a
+ * The topics as one band of type sliding past: a
  * transition between Speakers and the venue rather than a section of its own.
  * The row is printed twice end to end and moved by half its width, so the
  * loop has no seam. Screen readers get a heading and the plain list instead.
@@ -24,11 +24,11 @@ export function TopicMarquee({ topics }: { topics: Topic[] }) {
       if (reducedMotion) return;
       gsap.fromTo("[data-row]", { xPercent: 0 }, { xPercent: -50, duration: LOOP_SECONDS, ease: "none", repeat: -1 });
     },
-    { scope: ref, dependencies: [reducedMotion, topics.length] },
+    { scope: ref, dependencies: [reducedMotion, topics.length], revertOnUpdate: true },
   );
 
   return (
-    <section aria-labelledby="topics-title" className="border-y border-rule">
+    <section aria-labelledby="topics-title">
       <h2 id="topics-title" className="sr-only">
         Topics
       </h2>

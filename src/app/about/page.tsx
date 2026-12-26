@@ -21,8 +21,8 @@ const focusOf = (image: ImageContent) => `${(image.focus?.x ?? 0.5) * 100}% ${(i
 const GALLERY_COLUMNS = ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"];
 
 /**
- * About: who we are (Studio → Pages → About), a feature photo, what we do
- * (Flagship and House, equal weight), a gallery, the team, then the "About TEDx"
+ * About: who we are and the ways into Flagship and House (Studio → Pages →
+ * About), a feature photo, a gallery, the team, then the "About TEDx"
  * and "About TED" sections the TEDx licence requires on every event's About
  * page, word for word (`@/content/tedx`).
  *
@@ -48,10 +48,15 @@ export default async function AboutPage() {
             {copy.title}
           </SplitReveal>
           <SplitReveal as="p" delay={0.2} onScroll={false} className="mt-8 max-w-3xl text-lead text-ink-300">
-            {copy.intro}
-          </SplitReveal>
-          <Reveal as="p" delay={0.3} className="mt-6 max-w-3xl text-body text-muted">
             {copy.body}
+          </SplitReveal>
+          <Reveal delay={0.3} className="mt-10 flex flex-wrap gap-2">
+            <SquareLink href="/flagship" variant="secondary">
+              {copy.flagshipLabel}
+            </SquareLink>
+            <SquareLink href="/house" variant="secondary">
+              {copy.houseLabel}
+            </SquareLink>
           </Reveal>
         </header>
 
@@ -68,29 +73,6 @@ export default async function AboutPage() {
             />
           </Reveal>
         )}
-
-        {/* What we do: Flagship and House side by side, the same size. */}
-        <section aria-labelledby="about-do" className="mb-24 md:mb-40">
-          <Reveal as="h2" className="max-w-4xl text-title font-medium text-balance">
-            <span id="about-do">{copy.doHeading}</span>
-          </Reveal>
-          <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-16 md:mt-20 md:grid-cols-2">
-            <Reveal className="flex flex-col items-start gap-6 border-t border-rule pt-8">
-              <h3 className="text-heading font-medium">{copy.flagshipTitle}</h3>
-              <p className="max-w-xl text-body text-ink-200">{copy.flagshipText}</p>
-              <SquareLink href="/flagship" variant="secondary">
-                {copy.flagshipLabel}
-              </SquareLink>
-            </Reveal>
-            <Reveal delay={0.1} className="flex flex-col items-start gap-6 border-t border-rule pt-8">
-              <h3 className="text-heading font-medium">{copy.houseTitle}</h3>
-              <p className="max-w-xl text-body text-ink-200">{copy.houseText}</p>
-              <SquareLink href="/house" variant="secondary">
-                {copy.houseLabel}
-              </SquareLink>
-            </Reveal>
-          </div>
-        </section>
 
         {gallery.length >= 2 && (
           <Reveal
@@ -120,9 +102,6 @@ export default async function AboutPage() {
             <Reveal as="h2" className="max-w-4xl text-title font-medium text-balance">
               <span id="about-team">{copy.teamHeading}</span>
             </Reveal>
-            <Reveal as="p" className="mt-6 max-w-3xl text-body text-ink-300">
-              {copy.teamIntro}
-            </Reveal>
             <Reveal
               as="ul"
               stagger
@@ -141,7 +120,7 @@ export default async function AboutPage() {
         <div className="flex max-w-5xl flex-col gap-20 md:gap-28">
           <section
             aria-labelledby="about-tedx"
-            className="grid grid-cols-4 gap-x-6 gap-y-6 border-t border-rule pt-10 md:grid-cols-12"
+            className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12"
           >
             <Reveal as="h2" className="col-span-4 text-title font-medium md:col-span-4">
               <span id="about-tedx">About TEDx</span>
@@ -156,7 +135,7 @@ export default async function AboutPage() {
 
           <section
             aria-labelledby="about-ted"
-            className="grid grid-cols-4 gap-x-6 gap-y-6 border-t border-rule pt-10 md:grid-cols-12"
+            className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12"
           >
             <Reveal as="h2" className="col-span-4 text-title font-medium md:col-span-4">
               <span id="about-ted">About TED</span>

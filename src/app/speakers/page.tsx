@@ -62,9 +62,6 @@ export default async function SpeakersPage() {
           <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
             {copy.title}
           </SplitReveal>
-          <SplitReveal as="p" delay={0.2} onScroll={false} className="mt-8 text-lead text-ink-300">
-            {copy.intro}
-          </SplitReveal>
         </header>
 
         {upcoming ? (
