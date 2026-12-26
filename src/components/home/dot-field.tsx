@@ -57,9 +57,9 @@ const SCENES: Record<string, Scene> = {
     loose: 0.1,
   },
   /** Crossing the open space between two sections, off the left edge, coming loose. */
-  left: { x: -0.05, y: 0.55, size: 0.5, stretch: 1.1, level: 0.85, loose: 0.2 },
+  left: { x: -0.1, y: 0.55, size: 0.38, stretch: 1, level: 0.4, loose: 0.35 },
   /** The same from the right, looser still. */
-  right: { x: 1.05, y: 0.5, size: 0.5, stretch: 1.1, level: 0.85, loose: 0.4 },
+  right: { x: 1.1, y: 0.5, size: 0.38, stretch: 1, level: 0.4, loose: 0.5 },
   /** Plain black. */
   rest: { x: 0.8, y: 0.8, size: 0.5, stretch: 1.6, level: 0, loose: 0.6 },
   /** Come apart: loose grey dust right across the screen. */

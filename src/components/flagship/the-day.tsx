@@ -39,6 +39,7 @@ function Photo({ reason, className, sizes, heads = false }: {
   );
 }
 
+/** Every row shares one inner edge: whatever sits on the right starts at column 7. */
 const ROW = "relative grid grid-cols-4 gap-x-6 md:grid-cols-12";
 
 /** One person on stage: a tall photo off the right edge, the title at its largest. */
@@ -47,7 +48,7 @@ function OnePerson({ reason }: { reason: Reason }) {
     <div data-dot-scene="recede" className={cn(ROW, "items-center gap-y-10")}>
       <PhotoFray image={reason.image} photoSide="right" salt={1} />
       <figure data-tile="photo" className="col-span-4 -mr-6 ml-6 md:col-span-6 md:col-start-7 md:row-start-1 md:ml-0">
-        <Photo reason={reason} className="aspect-4/5 mask-fray-l" sizes="(min-width: 768px) 50vw, 100vw" />
+        <Photo reason={reason} className="aspect-4/5 mask-fray-l md:aspect-square" sizes="(min-width: 768px) 50vw, 100vw" />
       </figure>
       <div data-tile="type" className="relative col-span-4 md:col-span-6 md:col-start-1 md:row-start-1">
         <div data-dot-clear className="flex flex-col gap-6 md:gap-8">
@@ -67,7 +68,7 @@ function WholeRoom({ reason }: { reason: Reason }) {
         <div data-dot-clear className={cn(ROW, "items-baseline gap-y-4")}>
           <h3 className="col-span-4 text-title font-medium text-balance md:col-span-5">{reason.title}</h3>
           {reason.body && (
-            <p className="col-span-4 max-w-md text-lead text-ink-300 md:col-span-5 md:col-start-8">{reason.body}</p>
+            <p className="col-span-4 max-w-md text-lead text-ink-300 md:col-span-5 md:col-start-7">{reason.body}</p>
           )}
         </div>
       </div>
@@ -95,7 +96,7 @@ function TwoPeople({ reason }: { reason: Reason }) {
         </h3>
       </div>
       {reason.body && (
-        <p data-tile="type" className="col-span-4 text-title font-medium text-pretty md:col-span-7 md:col-start-6 md:text-display">
+        <p data-tile="type" className="col-span-4 text-title font-medium text-pretty md:col-span-6 md:col-start-7 md:text-display">
           <span data-dot-clear>{reason.body}</span>
         </p>
       )}
@@ -178,7 +179,7 @@ export function TheDay({ reasons }: { reasons: Reason[] }) {
         const Beat = BEATS[i];
         return (
           <Fragment key={i}>
-            {i > 0 && <div aria-hidden data-dot-scene={CROSSINGS[i - 1]} className="h-64 md:h-96" />}
+            {i > 0 && <div aria-hidden data-dot-scene={CROSSINGS[i - 1]} className="h-40 md:h-64" />}
             <div className="px-6">
               <Beat reason={reason} />
             </div>
