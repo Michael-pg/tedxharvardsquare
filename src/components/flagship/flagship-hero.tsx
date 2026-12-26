@@ -3,7 +3,7 @@ import { SquareLink } from "@/components/ui/square-link";
 
 /**
  * The Flagship page's first screen, set as a poster: the date and venue,
- * quiet, in the top corner from the first frame; "Flagship" huge along the
+ * small and bold, in the top corner from the first frame; "Flagship" huge along the
  * bottom with the theme beneath it; then the way in and, opposite, the line
  * that explains the theme. The home page leads with the theme, so here the
  * page's name leads instead. No photograph; the dot field behind is the
@@ -31,11 +31,11 @@ export function FlagshipHero({
   return (
     <section className="flex min-h-svh flex-col px-6 pt-24 pb-7 md:pt-28">
       {(when || venue || city) && (
-        <p data-dot-clear className="flex w-fit flex-col text-lead font-medium">
+        <p data-dot-clear className="flex w-fit flex-col text-body font-bold">
           {when && <span>{when}</span>}
           {(venue || city) && (
             // Each part keeps to one line; a narrow screen breaks between them.
-            <span className="flex flex-wrap gap-x-2 text-ink-300">
+            <span className="flex flex-wrap gap-x-2">
               {venue && <span className="whitespace-nowrap">{city ? `${venue},` : venue}</span>}
               {city && <span className="whitespace-nowrap">{city}</span>}
             </span>
