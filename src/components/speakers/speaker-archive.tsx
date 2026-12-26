@@ -10,7 +10,7 @@ import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { SpeakerWithTalk } from "@/content/types";
 import { objectPosition } from "@/lib/object-position";
-import { SpeakerByline, SpeakerFacts, SpeakerLinks, StackedName, type SpeakerLabels } from "./speaker-facts";
+import { SpeakerFacts, SpeakerLinks, SpeakerName, SpeakerTags, type SpeakerLabels } from "./speaker-facts";
 import { SPEAKER_OFFSET, SpeakerCard } from "./speaker-card";
 
 export type ArchiveEdition = {
@@ -207,7 +207,7 @@ export function SpeakerArchive({
         {open ? (
           <div
             ref={panel}
-            className="relative flex size-full flex-col bg-ink-900 md:max-h-dialog md:max-w-5xl md:flex-row md:border md:border-rule"
+            className="relative flex size-full flex-col bg-ink-900 md:max-h-dialog md:max-w-6xl md:flex-row md:border md:border-rule"
           >
             <button
               type="button"
@@ -221,22 +221,23 @@ export function SpeakerArchive({
 
             {/* Desktop: the portrait fills the panel's left side and never scrolls. */}
             {open.headshot ? (
-              <div className="relative hidden bg-ink-800 md:block md:w-2/5 md:shrink-0">
+              <div className="relative hidden bg-ink-800 md:block md:w-1/3 md:shrink-0">
                 <Image
                   key={open.slug}
                   src={open.headshot.src}
                   alt={open.headshot.alt}
                   fill
-                  sizes="40vw"
+                  sizes="34vw"
                   style={{ objectPosition: objectPosition(open.headshot) }}
                   className="object-cover"
                 />
+                <SpeakerTags speaker={open} labels={labels} />
               </div>
             ) : null}
 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {/* The only thing that scrolls; it never hands the scroll on to the page. */}
-              <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-12 md:px-12 md:pt-12">
+              <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-12 md:px-10 md:pt-12">
                 {open.headshot ? (
                   <div className="relative -mx-6 mb-6 aspect-square overflow-hidden bg-ink-800 md:hidden">
                     <Image
@@ -248,14 +249,14 @@ export function SpeakerArchive({
                       style={{ objectPosition: objectPosition(open.headshot) }}
                       className="object-cover"
                     />
+                <SpeakerTags speaker={open} labels={labels} />
                   </div>
                 ) : null}
 
-                <h2 id="speaker-dialog-name" className="text-statement font-medium md:pr-12 md:text-display">
-                  <StackedName name={open.name} />
+                <h2 id="speaker-dialog-name" className="text-statement font-medium md:pr-4 md:text-display">
+                  <SpeakerName name={open.name} />
                 </h2>
                 {role ? <p className="mt-4 text-heading text-pretty text-ink-200">{role}</p> : null}
-                <SpeakerByline speaker={open} year={open.editionYear} labels={labels} />
                 <SpeakerLinks speaker={open} className="mt-6" />
                 {open.talk ? (
                   <h3 className="mt-14 text-title font-medium text-balance">

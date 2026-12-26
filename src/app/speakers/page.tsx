@@ -85,13 +85,15 @@ export default async function SpeakersPage() {
     <>
       <SiteNav />
       <main id="main" className="relative px-6 pb-32">
-        {/* The faces of the next edition, in dots, behind the page's name. */}
-        <header className="relative mb-24 flex min-h-svh flex-col justify-end pt-40 pb-12 md:mb-40 md:pb-16">
+        {/* The title starts at the top left, the opposite corner from Flagship's:
+            this is a page beneath it. The next edition's faces sit low on the
+            right and fade out toward the words. */}
+        <header className="relative -mx-6 mb-24 min-h-svh overflow-hidden px-6 pt-28 pb-12 md:mb-40 md:pt-40">
           <FacesInDots
             images={faces}
-            className="absolute -inset-x-6 top-0 h-3/5 md:left-1/2 md:h-full"
+            className="absolute top-1/3 -right-12 bottom-0 left-1/5 md:top-1/6 md:right-0 md:left-1/2"
           />
-          <div data-dot-clear className="relative">
+          <div className="relative">
             <SplitReveal
               as="h1"
               by="lines"
