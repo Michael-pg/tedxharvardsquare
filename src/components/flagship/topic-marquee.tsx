@@ -40,13 +40,13 @@ export function TopicMarquee({ topics }: { topics: Topic[] }) {
           <li key={topic.slug}>{topic.label}</li>
         ))}
       </ul>
-      <div ref={ref} aria-hidden className="overflow-x-clip py-24 md:py-40">
+      <div ref={ref} aria-hidden className="overflow-x-clip py-24 md:py-32">
         <div
           data-row
           className={reducedMotion ? "flex flex-wrap px-6" : "flex w-max whitespace-nowrap will-change-transform"}
         >
           {(reducedMotion ? [topics] : [topics, topics]).map((copy, j) => (
-            <span key={j} data-dot-clear className={cn("font-medium", reducedMotion ? "text-title" : "text-statement")}>
+            <span key={j} data-dot-clear className={cn("font-medium", reducedMotion ? "text-title" : "text-statement md:text-title")}>
               {copy.map((topic) => (
                 <span key={topic.slug}>
                   {topic.label}

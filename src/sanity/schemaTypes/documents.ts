@@ -607,7 +607,8 @@ export const speaker = defineType({
       description:
         'Shown under the bio, word for word. For speakers whose employer requires one, e.g. "The views expressed are strictly my own…".',
     }),
-    defineField({ name: "pronouns", group: "profile", type: "string", description: 'e.g. "She/her". Leave empty if not given.' }),
+    // Pronouns and city: kept but not shown, the details are the year alone (2026-12-26).
+    defineField({ name: "pronouns", group: "profile", type: "string", hidden: true, description: 'e.g. "She/her". Leave empty if not given.' }),
     defineField({
       name: "pronunciation",
       // Not shown since the details were cut back (2026-12-26); kept so the answers survive.
@@ -617,7 +618,7 @@ export const speaker = defineType({
       type: "string",
       description: 'e.g. "DEH-niz Kahp-TAHN".',
     }),
-    defineField({ name: "basedIn", group: "profile", title: "Based in", type: "string", description: 'e.g. "Seattle, Washington".' }),
+    defineField({ name: "basedIn", group: "profile", title: "Based in", type: "string", hidden: true, description: 'e.g. "Seattle, Washington".' }),
     defineField({ name: "funFact", group: "profile", title: "Fun fact", type: "string", hidden: true }),
     defineField({
       name: "headshot",

@@ -105,7 +105,7 @@ export default async function SponsorPage() {
 
         {/* The ask. Partners never shape the program; the TEDx licence says so. */}
         <section aria-labelledby="sponsor-ask" className="flex flex-col items-center px-6 py-24 text-center md:py-40">
-          <Reveal as="h2" className="max-w-6xl text-statement font-medium text-balance wrap-anywhere">
+          <Reveal as="h2" className="max-w-4xl text-display font-medium text-balance wrap-anywhere">
             <span id="sponsor-ask">{copy.ask}</span>
           </Reveal>
           <Reveal className="mt-12 flex flex-col items-center gap-5">

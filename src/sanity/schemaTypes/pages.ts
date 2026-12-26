@@ -228,8 +228,7 @@ export const speakersPage = defineType({
   ],
   fields: [
     copyField("title", "Title", "", { fieldset: "header" }),
-    copyField("statement", "Why speakers matter", "One sentence, large, under the title.", { fieldset: "header", rows: 2 }),
-    copyField("about", "What this page is", "One or two sentences under the statement.", { fieldset: "header", rows: 3 }),
+    copyField("about", "What this page is", "One sentence under the title.", { fieldset: "header", rows: 2 }),
     copyField("intro", "Intro", "", { fieldset: "header", rows: 4, hidden: true }),
     copyField("lineupNote", "Until the lineup is announced", "The edition's own Speakers note, if set, takes its place.", { fieldset: "next" }),
     copyField("flagshipLabel", "Button", "Links to the Flagship page.", { fieldset: "next" }),
@@ -241,7 +240,7 @@ export const speakersPage = defineType({
     copyField("pronunciationLabel", "Pronunciation label", "", { fieldset: "details", hidden: true }),
     // Pronouns read on their own since the details became one line.
     copyField("pronounsLabel", "Pronouns label", "", { fieldset: "details", hidden: true }),
-    copyField("basedInLabel", "Based in label", "", { fieldset: "details" }),
+    copyField("basedInLabel", "Based in label", "", { fieldset: "details", hidden: true }),
     copyField("funFactLabel", "Fun fact label", "", { fieldset: "details", hidden: true }),
     copyField("photoCreditLabel", "Photo credit label", "Before the photographer's name.", { fieldset: "details" }),
     seoField,

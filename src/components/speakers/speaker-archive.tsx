@@ -301,7 +301,7 @@ export function SpeakerArchive({
 }
 
 /**
- * One edition: its year and theme, then the lineup.
+ * One edition: its theme and year as one line, then the lineup.
  */
 function EditionSection({
   edition,
@@ -317,17 +317,15 @@ function EditionSection({
   const titleId = `edition-${edition.number}`;
   return (
     <section aria-labelledby={titleId} className="pb-32 md:pb-56">
-      {/* The year as large as the theme: the two together say which edition. */}
       <Reveal className="mb-12 md:mb-24">
-        <header
+        <h2
+          id={titleId}
           data-dot-clear
-          className="flex flex-col gap-3 md:flex-row-reverse md:items-baseline md:justify-between md:gap-12"
+          className="flex scroll-mt-32 flex-wrap items-baseline justify-between gap-x-6 text-statement font-medium"
         >
-          <p className="text-mega font-medium text-muted">{edition.year}</p>
-          <h2 id={titleId} className="scroll-mt-32 text-statement font-medium text-balance">
-            {edition.theme ?? `Edition ${edition.number}`}
-          </h2>
-        </header>
+          <span>{edition.theme ?? `Edition ${edition.number}`}</span>
+          <span className="text-muted">{edition.year}</span>
+        </h2>
       </Reveal>
 
       <ul className="grid grid-cols-2 gap-x-6 gap-y-12 pb-16 md:grid-cols-3 md:gap-y-24 md:pb-32">

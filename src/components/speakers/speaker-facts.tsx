@@ -8,25 +8,13 @@ export type SpeakerLabels = Pick<
   PageCopy<"speakersPage">,
   | "artistLabel"
   | "workingTitleLabel"
-  | "basedInLabel"
   | "photoCreditLabel"
 >;
 
-/** The space before the dot never breaks, so no line starts with one. */
-const DOT = "\u00a0· ";
-
-/**
- * "Artist" where it applies, the year they spoke, the pronouns and the home
- * city, as one line under the name. Each part shows only when it is filled in Studio.
- */
+/** The year they spoke, and "Artist" where it applies. Nothing else sits between the title and the links. */
 export function SpeakerByline({ speaker, year, labels }: { speaker: Speaker; year?: number; labels: SpeakerLabels }) {
-  const parts = [
-    speaker.kind === "artist" && labels.artistLabel,
-    year && String(year),
-    speaker.pronouns,
-    speaker.basedIn && `${labels.basedInLabel} ${speaker.basedIn}`,
-  ].filter(Boolean);
-  return parts.length > 0 ? <p className="mt-3 text-body text-pretty text-muted">{parts.join(DOT)}</p> : null;
+  const parts = [speaker.kind === "artist" && labels.artistLabel, year && String(year)].filter(Boolean);
+  return parts.length > 0 ? <p className="mt-3 text-body text-muted">{parts.join(", ")}</p> : null;
 }
 
 /**

@@ -89,7 +89,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
           </div>
 
           <div className="md:col-span-6 md:col-start-7">
-            <Reveal as="h1" onScroll={false} className="text-statement font-medium">
+            <Reveal as="h1" onScroll={false} className="text-statement font-medium md:text-display">
               <StackedName name={speaker.name} />
             </Reveal>
             {role ? (

@@ -59,16 +59,16 @@ const SCENES: Record<string, Scene> = {
   /** Plain black. */
   rest: { x: 0.8, y: 0.8, size: 0.5, stretch: 1.6, level: 0, loose: 0.6 },
   /** Come apart: loose grey dust right across the screen. */
-  scatter: { x: 0.5, y: 0.5, size: 0.42, stretch: 2, level: 1, loose: 0.65 },
+  scatter: { x: 0.5, y: 0.5, size: 0.42, stretch: 2, level: 0.7, loose: 0.65 },
   /** Quiet strays low on the left. */
-  drift: { x: 0, y: 1, size: 0.5, stretch: 1.3, level: 0.4, loose: 0.6 },
+  drift: { x: 0, y: 1, size: 0.5, stretch: 1.3, level: 0.12, loose: 0.6 },
   /** Falling back into line from the right. */
   gather: {
     x: 1.05,
     y: 0.95,
     size: 0.55,
     stretch: 1.2,
-    level: 0.6,
+    level: 0.25,
     loose: 0.25,
   },
   /** In order: a wide, low glow. */

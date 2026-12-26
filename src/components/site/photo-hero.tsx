@@ -6,7 +6,7 @@ import type { Image as ImageContent } from "@/content";
 
 /**
  * The first screen of a supporting page (Sponsor, About): one photograph to
- * the edges, the page's statement set huge across its lower half, then a line
+ * the edges, the page's statement set large across its lower half, then a line
  * of explanation and the action. The photo melts into the page's black, so the
  * type always sits on dark. On phones it holds the top of the screen and the
  * statement climbs over its lower edge; from `md` it fills the screen.
@@ -48,7 +48,7 @@ export function PhotoHero({
         as="h1"
         by="lines"
         onScroll={false}
-        className="text-hero font-medium text-balance"
+        className="max-w-4xl text-hero font-medium text-balance md:text-display"
       >
         {title}
       </SplitReveal>

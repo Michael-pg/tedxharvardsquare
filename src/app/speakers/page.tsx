@@ -3,7 +3,6 @@ import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { Reveal } from "@/components/motion/reveal";
-import { DotField } from "@/components/home/dot-field";
 import { SquareLink } from "@/components/ui/square-link";
 import { FacesInDots } from "@/components/speakers/faces-in-dots";
 import {
@@ -33,9 +32,9 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 /**
- * The speaker archive: every edition on one page, newest first. The page-wide
- * dot field, faded back a little from home's, runs the whole way down: it
- * keeps clear of the portraits and their captions, and hands over to the footer's glow.
+ * The speaker archive: every edition on one page, newest first. The dots
+ * are the people: the lineup's faces at the top, then each portrait as it
+ * develops. No field behind them, so the two never compete.
  */
 export default async function SpeakersPage() {
   const [editions, speakers, everyone, copy] = await Promise.all([
@@ -85,7 +84,6 @@ export default async function SpeakersPage() {
   return (
     <>
       <SiteNav />
-      <DotField strength={0.7} />
       <main id="main" className="relative px-6 pb-32">
         {/* The faces of the next edition, in dots, behind the page's name. */}
         <header className="relative mb-24 flex min-h-svh flex-col justify-end pt-40 pb-12 md:mb-40 md:pb-16">
@@ -98,21 +96,12 @@ export default async function SpeakersPage() {
               as="h1"
               by="lines"
               onScroll={false}
-              className="text-mega font-medium"
+              className="text-hero font-medium"
             >
               {copy.title}
             </SplitReveal>
-            <Reveal
-              delay={0.2}
-              onScroll={false}
-              className="mt-8 flex flex-col gap-6 md:mt-12 md:max-w-xl"
-            >
-              <p className="text-title font-medium text-balance">
-                {copy.statement}
-              </p>
-              <p className="max-w-md text-lead text-pretty text-ink-300">
-                {copy.about}
-              </p>
+            <Reveal as="p" delay={0.2} onScroll={false} className="mt-6 max-w-md text-lead text-pretty text-ink-300 md:mt-8">
+              {copy.about}
             </Reveal>
           </div>
         </header>

@@ -60,9 +60,7 @@ export const pageCopy = {
   },
   speakersPage: {
     title: "Speakers",
-    statement: "An idea starts to spread when someone stands up and says it.",
-    about:
-      "Everyone who has taken the TEDxHarvardSquare stage, and everyone about to. Open a portrait to meet the person, and to watch the talk if it has been given.",
+    about: "Everyone who has stood up to share an idea at TEDxHarvardSquare, and everyone about to.",
     lineupNote: "Lineup to be announced.",
     flagshipLabel: "About the Flagship",
     alsoOnStageHeading: "Also on stage",
