@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Play } from "lucide-react";
+import type { MouseEvent } from "react";
 import type { SpeakerWithTalk } from "@/content";
 import { PrintedPortrait } from "./printed-portrait";
 
@@ -13,10 +14,16 @@ import { PrintedPortrait } from "./printed-portrait";
 export const SPEAKER_OFFSET =
   "max-md:even:mt-16 max-md:even:-mb-16 md:nth-[3n+2]:mt-32 md:nth-[3n+2]:-mb-32";
 
+/** A plain click opens the dialog; modified clicks (new tab, new window) follow the link. */
+export const opensDialog = (slug: string, open: (slug: string) => void) => (event: MouseEvent) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  open(slug);
+};
+
 /**
  * A portrait, the name and the talk (or "Artist"): nothing else. The job title,
- * bio and links are one tap away: in the dialog where `onOpen` is given, on
- * the speaker's own page otherwise.
+ * bio and links are one tap away, in the dialog.
  */
 export function SpeakerCard({
   speaker,
@@ -25,7 +32,7 @@ export function SpeakerCard({
 }: {
   speaker: SpeakerWithTalk;
   artistLabel: string;
-  onOpen?: (slug: string) => void;
+  onOpen: (slug: string) => void;
 }) {
   const line =
     speaker.kind === "artist"
@@ -35,22 +42,9 @@ export function SpeakerCard({
     <Link
       href={`/speakers/${speaker.slug}`}
       prefetch={false}
-      onClick={(event) => {
-        // Modified clicks (new tab, new window) follow the link.
-        if (
-          !onOpen ||
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        )
-          return;
-        event.preventDefault();
-        onOpen(speaker.slug);
-      }}
+      onClick={opensDialog(speaker.slug, onOpen)}
       className="group block w-full text-left"
-      aria-haspopup={onOpen ? "dialog" : undefined}
+      aria-haspopup="dialog"
     >
       <div className="relative mb-4 md:mb-6">
         {speaker.headshot ? (
