@@ -1,7 +1,5 @@
-import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
-import { SquareLink } from "@/components/ui/square-link";
-import type { Image as ImageContent } from "@/content";
+import { TextLink } from "@/components/ui/text-link";
 
 /** A past edition, with every line already written by the page. */
 export type PastEditionRow = {
@@ -9,7 +7,7 @@ export type PastEditionRow = {
   year: number;
   /** The theme, or "Edition N" when it has none on record. */
   title: string;
-  /** The date, when it is more than the year. */
+  /** The day, without the year: the year is set beside it. */
   when?: string;
   where?: string;
   recap?: string;
@@ -17,47 +15,30 @@ export type PastEditionRow = {
   figures: string[];
   /** Its lineup on /speakers. */
   href: string;
-  image?: ImageContent;
 };
 
 /**
- * Past Flagships as a short list, newest first, one compact row each, set
- * apart by space alone: a small photo, the theme, one line of when, where and how it
- * went, and a way to the talks. Kept short so the archive can grow a row a
- * year without the section growing a screen.
+ * Past Flagships, newest first, set in type alone: the year large, in the same
+ * grey as the year beside Speakers, so the page counts back from this one. The
+ * theme, one line of where and how it went, and a way to the talks sit
+ * opposite. No photographs: it follows the venue's full-screen one, and the
+ * audience comes straight after. Rows are set apart by space alone.
  */
 export function EditionList({ editions, watchLabel }: { editions: PastEditionRow[]; watchLabel: string }) {
   return (
-    <Reveal as="ol" stagger className="flex flex-col gap-y-16 md:gap-y-12">
+    <Reveal as="ol" stagger className="flex flex-col gap-y-16 md:gap-y-24">
       {editions.map((edition) => {
-        const focus = edition.image?.focus ?? { x: 0.5, y: 0.5 };
-        const meta = [edition.when ?? String(edition.year), edition.where, ...edition.figures].filter(Boolean);
+        const meta = [edition.when, edition.where, ...edition.figures].filter(Boolean);
         return (
-          <li
-            key={edition.number}
-            className="grid grid-cols-4 items-center gap-x-6 gap-y-5 md:grid-cols-12"
-          >
-            <div className="relative col-span-2 aspect-3/2 overflow-hidden bg-ink-900 md:col-span-2">
-              {edition.image && (
-                <Image
-                  src={edition.image.src}
-                  alt={edition.image.alt}
-                  fill
-                  sizes="(min-width: 768px) 17vw, 50vw"
-                  style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
-                  className="object-cover"
-                />
-              )}
-            </div>
-            <div data-dot-clear className="col-span-4 flex flex-col gap-2 md:col-span-7">
+          <li key={edition.number} className="grid grid-cols-4 items-start gap-x-6 gap-y-4 md:grid-cols-12">
+            <p className="col-span-4 text-statement font-medium text-muted md:col-span-6">
+              <span data-dot-clear>{edition.year}</span>
+            </p>
+            <div data-dot-clear className="col-span-4 flex flex-col items-start gap-3 md:col-span-6 md:col-start-7">
               <h3 className="text-title font-medium text-balance">{edition.title}</h3>
               <p className="text-body text-muted">{meta.join(" · ")}</p>
               {edition.recap && <p className="max-w-xl text-body text-ink-300">{edition.recap}</p>}
-            </div>
-            <div className="col-span-4 md:col-span-3 md:justify-self-end">
-              <SquareLink href={edition.href} variant="secondary">
-                {watchLabel}
-              </SquareLink>
+              <TextLink href={edition.href}>{watchLabel}</TextLink>
             </div>
           </li>
         );
