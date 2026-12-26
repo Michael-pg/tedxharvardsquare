@@ -8,7 +8,7 @@ import { gsap, timing } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
-import type { SpeakerWithTalk } from "@/content/types";
+import type { Image as ImageContent, SpeakerWithTalk } from "@/content/types";
 import { objectPosition } from "@/lib/object-position";
 import { SpeakerFacts, SpeakerLinks, SpeakerName, SpeakerTags, type SpeakerLabels } from "./speaker-facts";
 import { SPEAKER_OFFSET, SpeakerCard } from "./speaker-card";
@@ -145,18 +145,12 @@ export function SpeakerArchive({
     if (!open || !element || element.open) return;
     element.showModal();
     if (!reducedMotion && panel.current) {
-      // Phones get a full-screen sheet that slides up; larger screens a panel
-      // that rises a little.
-      const sheet = !window.matchMedia("(min-width: 768px)").matches;
+      // One soft fade at every size, in step with the backdrop's (below). An
+      // even ease: anything front-loaded reads as a jump on a full screen.
       gsap.fromTo(
         panel.current,
-        sheet ? { yPercent: 100 } : { autoAlpha: 0, y: 24 },
-        {
-          ...(sheet ? { yPercent: 0 } : { autoAlpha: 1, y: 0 }),
-          duration: timing.duration.base,
-          ease: timing.ease.expo,
-          clearProps: "transform",
-        },
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: timing.duration.base, ease: "sine.inOut", clearProps: "transform" },
       );
     }
   }, [open, reducedMotion]);
@@ -202,6 +196,7 @@ export function SpeakerArchive({
           "m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-foreground",
           "open:flex md:items-center md:justify-center md:p-8",
           "backdrop:bg-ink-950/85 backdrop:backdrop-blur-sm",
+          "backdrop:transition-opacity backdrop:duration-(--duration-base) backdrop:ease-in-out-quad starting:open:backdrop:opacity-0 motion-reduce:backdrop:transition-none",
         ].join(" ")}
       >
         {open ? (
@@ -222,15 +217,7 @@ export function SpeakerArchive({
             {/* Desktop: the portrait fills the panel's left side and never scrolls. */}
             {open.headshot ? (
               <div className="relative hidden bg-ink-800 md:block md:w-1/3 md:shrink-0">
-                <Image
-                  key={open.slug}
-                  src={open.headshot.src}
-                  alt={open.headshot.alt}
-                  fill
-                  sizes="34vw"
-                  style={{ objectPosition: objectPosition(open.headshot) }}
-                  className="object-cover"
-                />
+                <PanelPhoto key={open.slug} image={open.headshot} sizes="34vw" />
                 <SpeakerTags speaker={open} labels={labels} />
               </div>
             ) : null}
@@ -240,15 +227,7 @@ export function SpeakerArchive({
               <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-12 md:px-10 md:pt-12">
                 {open.headshot ? (
                   <div className="relative -mx-6 mb-6 aspect-square overflow-hidden bg-ink-800 md:hidden">
-                    <Image
-                      key={open.slug}
-                      src={open.headshot.src}
-                      alt={open.headshot.alt}
-                      fill
-                      sizes="100vw"
-                      style={{ objectPosition: objectPosition(open.headshot) }}
-                      className="object-cover"
-                    />
+                    <PanelPhoto key={open.slug} image={open.headshot} sizes="100vw" />
                 <SpeakerTags speaker={open} labels={labels} />
                   </div>
                 ) : null}
@@ -298,6 +277,22 @@ export function SpeakerArchive({
         ) : null}
       </dialog>
     </>
+  );
+}
+
+/** The portrait in the dialog. It fades in once loaded rather than popping in. */
+function PanelPhoto({ image, sizes }: { image: ImageContent; sizes: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <Image
+      src={image.src}
+      alt={image.alt}
+      fill
+      sizes={sizes}
+      onLoad={() => setLoaded(true)}
+      style={{ objectPosition: objectPosition(image) }}
+      className={`object-cover transition-opacity duration-(--duration-base) ${loaded ? "opacity-100" : "opacity-0"}`}
+    />
   );
 }
 
