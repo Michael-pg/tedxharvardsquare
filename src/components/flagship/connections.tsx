@@ -8,7 +8,7 @@ export type Connection = { title: string; href: string };
 
 /**
  * The people in the room: a heading, then the ways to stay connected as large
- * links (type and an arrow, no rules, no blurbs). The edition's audience photograph sits
+ * rows (type and an arrow, a line between them, no blurbs). The edition's audience photograph sits
  * beside it when there is one.
  */
 export function Connections({
@@ -42,7 +42,7 @@ export function Connections({
           <span id="connections-title">{heading}</span>
         </Reveal>
         {links.length > 0 && (
-          <Reveal as="ul" stagger>
+          <Reveal as="ul" stagger className="divide-y divide-rule">
             {links.map((link) => {
               const external = /^https?:\/\//.test(link.href);
               const Arrow = external ? ArrowUpRight : ArrowRight;
@@ -51,7 +51,7 @@ export function Connections({
                   <Link
                     href={link.href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex items-center justify-between gap-6 py-4"
+                    className="group flex items-center justify-between gap-6 py-5"
                   >
                     <span className="text-heading font-medium text-balance">{link.title}</span>
                     <Arrow

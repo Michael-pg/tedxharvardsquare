@@ -26,7 +26,7 @@ const formatLabel: Record<HouseEvent["format"], string | undefined> = {
 };
 
 /**
- * Events as rows: date on the left, what and where beside it. Upcoming
+ * Events as rows with a line between them: date on the left, what and where beside it. Upcoming
  * rows open the event's Luma page to RSVP; past rows are a record, with the
  * cover photo when there is one.
  */
@@ -40,7 +40,7 @@ export function HouseEvents({
   past?: boolean;
 }) {
   return (
-    <ul className="flex flex-col gap-y-6">
+    <ul className="divide-y divide-rule">
       {events.map((event) => {
         const date = new Date(event.date);
         const meta = [formatLabel[event.format], event.venue?.name, past && event.attendeeCount ? `${event.attendeeCount} attended` : undefined]

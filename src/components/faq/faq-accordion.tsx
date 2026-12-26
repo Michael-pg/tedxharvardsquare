@@ -12,12 +12,13 @@ import type { Faq } from "@/content/types";
  * in the DOM when closed (height 0, `inert`), so they are server-rendered and
  * searchable, but hidden from keyboard and screen-reader focus until opened.
  *
- * Each question is numbered, like the archive's editions. An open item's
+ * A line between questions marks where one tappable row ends and the next
+ * begins. Each question is numbered, like the archive's editions. An open item's
  * number and question brighten to `foreground`.
  */
 export function FaqAccordion({ items }: { items: Faq[] }) {
   return (
-    <ul className="-mt-5">
+    <ul className="-mt-6 divide-y divide-rule">
       {items.map((item, i) => (
         <FaqItem key={item.slug} item={item} number={i + 1} />
       ))}
@@ -60,7 +61,7 @@ function FaqItem({ item, number }: { item: Faq; number: number }) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="group flex w-full items-start gap-4 py-5 text-left md:gap-8"
+          className="group flex w-full items-start gap-4 py-6 text-left md:gap-8"
         >
           <span
             aria-hidden

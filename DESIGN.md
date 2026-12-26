@@ -57,7 +57,7 @@ ramp. Photography and the 3D scene are the only other sources of colour.
 | `brand-dim` | `#B8001F` | Pressed/active states only. Never text. |
 | `ink-950` (`background`) | `#08080A` | Page background. |
 | `ink-900` / `ink-800` | `#0E0E11` / `#17171C` | Raised surfaces (dialogs, image wells). |
-| `ink-700` (`rule`) | `#232329` | Outlines on controls and the underline on links. Not dividers (see section 5). |
+| `ink-700` (`rule`) | `#232329` | Outlines on controls, underlines on links, and the line between tappable rows (see section 5). |
 | `ink-500` | `#5C5C68` | Borders on hover. Never text. |
 | `ink-400` (`muted`) | `#85858F` | Secondary text, metadata. |
 | `ink-300` / `ink-200` | `#ADADB6` / `#D2D2D8` | Supporting and body copy. |
@@ -123,10 +123,14 @@ for the logo only.
 - **Widths:** headers `max-w-4xl`, lists `max-w-5xl`, prose `max-w-3xl`.
 - **Grids:** 1 → 2 (`sm`) → 3 (`lg`) columns; `gap-x-8 gap-y-16`. Use a grid
   only when items are genuinely parallel (a lineup); otherwise, a list.
-- **No divider lines** (owner, 2026-12-26): not between sections, rows, columns
-  or facts, and not in the menu or the footer. They read as AI-made. Set things
-  apart with space, size and alignment. Borders belong only to controls
-  (buttons, pills, the header box) and a dialog's edge.
+- **Lines have to earn their place** (owner, 2026-12-26: too many read as
+  AI-made, but keep them where there is a reason). Use one only between rows
+  that open or link across their full width with an icon at the far end: FAQ
+  questions, House events, the links in "The people in the room". There it shows where
+  one target ends and carries the eye to the icon. Set it with `divide-y
+  divide-rule`: between rows, never above the first or below the last.
+  Never between sections, footer columns, facts, or rows that already start with
+  a photo or are set in very large type (past editions, the menu). Space does that.
 - **No filler copy** (owner, same day). A heading does not need a sentence under
   it. Keep a line only if it tells the reader something the page does not
   already say (a date, a place, who, what happens next); never repeat another
