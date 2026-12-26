@@ -100,6 +100,7 @@ user-wide in `~/.claude/skills/`.
 | 2026-12-26 | **Flagship venue on phones and upright tablets** (owner: looked odd). The photo is a wide frame above the text, not a full-screen crop of the ceiling. Get tickets is the only button; Maps and Questions are text links (`TextLink`), at every width. |
 | 2026-12-26 | **Site check fixes** (owner). Topics Space Frontiers and Precision Psychiatry deleted in Studio. Privacy no longer mentions early access. The footer year follows Cambridge time and corrects itself on cached pages. The talk field "Premise" is labelled "Talk summary" in Studio; it shows on the speaker page and panel only when filled. Artists (Deniz, Pamela) show no talk title, only "Artist": the query drops any talk Studio holds for them. |
 | 2026-12-26 | **Photos no longer repeat** on `/sponsor`, `/house` and `/about` (owner). They use 12 new frames from the photographer's Feb 2026 Drive folder, kept in `public/photos/2026` and listed in `src/content/event-photos.ts`. Studio's Pitch photos and House event photos still win when filled. |
+| 2026-12-26 | **Home statement reveals sooner on phones** (owner: the fade took too long; it must be revealed at half the screen height). It starts as the statement enters the screen (90%) and lands by mid-screen. Desktop is unchanged. Reduced motion now shows it at once. |
 | 2026-10-08 | **Google Analytics 4** (`G-MP9EG22C1W`, property run by Nana on marketing) on the live domain only, not in `/studio`. No cookie banner (owner); `/privacy` discloses it. |
 
 ---

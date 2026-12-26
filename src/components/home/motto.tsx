@@ -23,6 +23,10 @@ const Words = ({ text }: { text: string }) =>
  * follows once the statement has landed. It plays once, on its own clock, so
  * the ease stays smooth whatever the scroll speed.
  *
+ * On phones it starts as the statement enters the screen and runs quicker, so
+ * the statement can be read by the time its top reaches mid-screen. Scroll
+ * there faster than that and the rest hurries in.
+ *
  * Without JS, or under reduced motion, every word is simply there.
  */
 export function Motto({ lines, coda }: { lines: string[]; coda?: string }) {
@@ -33,18 +37,23 @@ export function Motto({ lines, coda }: { lines: string[]; coda?: string }) {
     () => {
       const element = ref.current;
       if (!element || reducedMotion) return;
+      const phone = !window.matchMedia("(min-width: 768px)").matches;
       const from = { autoAlpha: 0, filter: "blur(14px)", y: 16 };
-      const to = { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 1.4, ease: "power2.out" };
+      const to = { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: phone ? 0.5 : 1.4, ease: "power2.out" };
       const timeline = gsap.timeline({
-        scrollTrigger: { trigger: element, start: "top 75%", once: true },
+        scrollTrigger: phone
+          ? { trigger: element, start: "top 90%", end: "top 50%", once: true, onLeave: () => timeline.timeScale(3) }
+          : { trigger: element, start: "top 75%", once: true },
       });
-      timeline.fromTo(element.querySelectorAll("[data-statement] [data-word]"), from, { ...to, stagger: 0.06 });
+      timeline.fromTo(element.querySelectorAll("[data-statement] [data-word]"), from, { ...to, stagger: phone ? 0.015 : 0.06 });
       const codaWords = element.querySelectorAll("[data-coda] [data-word]");
-      if (codaWords.length) timeline.fromTo(codaWords, from, { ...to, stagger: 0.03 }, "-=0.9");
+      if (codaWords.length) timeline.fromTo(codaWords, from, { ...to, stagger: phone ? 0.015 : 0.03 }, phone ? "-=0.3" : "-=0.9");
       // Leave no filter behind once the words are sharp.
       timeline.set(element.querySelectorAll("[data-word]"), { clearProps: "filter" });
     },
-    { scope: ref, dependencies: [reducedMotion] },
+    // The preference reads false until hydration, so the first run may already
+    // have hidden the words; revert it, or they animate under reduced motion.
+    { scope: ref, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   return (
