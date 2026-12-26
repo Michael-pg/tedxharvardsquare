@@ -7,10 +7,16 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { HalftonePhoto } from "@/components/home/halftone-photo";
 import type { Image as ImageContent } from "@/content";
 
+/** Tailwind's `lg`. */
+const DESKTOP = "(min-width: 64rem)";
+
 /**
  * The venue photo, full bleed, arriving the way every photograph on the site
  * does: a red halftone print that, once it fills the screen, develops into the
  * colour photograph as the print fades away. Scrolling back up reverses it.
+ *
+ * On phones and upright tablets it is a wide frame above the text instead: a tall screen would crop
+ * the room down to its dark ceiling.
  *
  * Without JS, or under reduced motion, it is simply the photograph.
  */
@@ -28,7 +34,14 @@ export function VenueBackdrop({ image }: { image: ImageContent }) {
       if (reducedMotion || !print) return;
       gsap
         .timeline({
-          scrollTrigger: { trigger: root.current, start: "top 35%", end: "top top", scrub: 0.6 },
+          scrollTrigger: { 
+            trigger: root.current,
+            // The short frame develops while it is mid-screen, not as it leaves.
+            start: () => (window.matchMedia(DESKTOP).matches ? "top 35%" : "top 75%"),
+            end: () => (window.matchMedia(DESKTOP).matches ? "top top" : "top 30%"),
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
         })
         .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.8 }, 0)
         .fromTo(print, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.6 }, 0.4);
@@ -37,7 +50,7 @@ export function VenueBackdrop({ image }: { image: ImageContent }) {
   );
 
   return (
-    <div ref={root} className="absolute inset-0 -z-10 bg-background">
+    <div ref={root} className="relative aspect-3/2 bg-background lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
       {!reducedMotion && (
         <div data-print aria-hidden="true" className="absolute inset-0">
           <HalftonePhoto

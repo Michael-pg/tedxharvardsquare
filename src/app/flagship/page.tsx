@@ -12,6 +12,7 @@ import { Venue } from "@/components/flagship/venue";
 import { TheDay } from "@/components/flagship/the-day";
 import { Connections, type Connection } from "@/components/flagship/connections";
 import { SquareLink } from "@/components/ui/square-link";
+import { TextLink } from "@/components/ui/text-link";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   getCurrentEdition,
@@ -128,11 +129,9 @@ export default async function FlagshipPage() {
       ) : (
         !edition.ticketUrl && <p className="max-w-md text-body text-ink-200">{words.notOnSale}</p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         {joinHref && <SquareLink href={joinHref}>{joinLabel}</SquareLink>}
-        <SquareLink href="/faq" variant="secondary">
-          {words.questionsLabel}
-        </SquareLink>
+        <TextLink href="/faq">{words.questionsLabel}</TextLink>
       </div>
     </>
   );
