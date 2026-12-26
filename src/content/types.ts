@@ -112,12 +112,26 @@ export type Track = "flagship" | "house";
 export type Speaker = {
   slug: Slug;
   name: string;
-  /** Speakers give talks; performers appear on the programme without one. */
-  kind: "speaker" | "performer";
+  /**
+   * Speakers give talks. Artists get a portrait and a page like speakers, but
+   * are credited as artists. Performers appear in one line, without a page.
+   */
+  kind: "speaker" | "artist" | "performer";
   track: Track;
   /** Professional title, e.g. "Neuroscientist". */
   title?: string;
+  /** One sentence, for search results and link previews. */
+  shortBio?: string;
   bio?: string;
+  pronouns?: string;
+  /** How to say the name, e.g. "DEH-niz Kahp-TAHN". */
+  pronunciation?: string;
+  basedIn?: string;
+  funFact?: string;
+  /** Wording the speaker's employer requires beside their bio. */
+  disclaimer?: string;
+  /** Who took the headshot. */
+  photoCredit?: string;
   /** Performer credit line, e.g. "Accompanied by Julian Oliver". */
   credit?: string;
   headshot?: Image;
@@ -131,6 +145,8 @@ export type Speaker = {
 export type Talk = {
   slug: Slug;
   title: string;
+  /** The title may still change before the event. */
+  workingTitle?: boolean;
   /** The one-sentence idea worth spreading. */
   premise?: string;
   speakerSlug: Slug;
@@ -145,8 +161,9 @@ export type Talk = {
 
 /** A speaker as the archive shows them: person, talk, and edition together. */
 export type SpeakerWithTalk = Speaker & {
-  talk?: Pick<Talk, "slug" | "title" | "premise" | "videoUrl" | "still">;
+  talk?: Pick<Talk, "slug" | "title" | "workingTitle" | "premise" | "videoUrl" | "still">;
   editionYear?: number;
+  editionStatus?: Edition["status"];
 };
 
 /** The recurring subject areas the org programs against. */

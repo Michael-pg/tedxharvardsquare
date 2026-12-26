@@ -105,7 +105,7 @@ export default async function SpeakersPage() {
         {archive.length > 0 ? (
           // The dot field fades out above the archive and stays out of it.
           <div data-dot-stop className="relative bg-background">
-            <SpeakerArchive editions={archive} alsoOnStageHeading={copy.alsoOnStageHeading} />
+            <SpeakerArchive editions={archive} alsoOnStageHeading={copy.alsoOnStageHeading} labels={copy} />
           </div>
         ) : (
           <p className="text-body text-muted">{copy.emptyArchive}</p>

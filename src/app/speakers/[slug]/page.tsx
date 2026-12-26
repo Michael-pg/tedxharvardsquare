@@ -12,6 +12,8 @@ import { getArchiveSpeaker, getPageCopy, getSiteSettings, getSpeakerArchive } fr
 import { pageMetadata } from "@/lib/metadata";
 import { speakerJsonLd } from "@/lib/structured-data";
 import { youTubeId } from "@/lib/youtube";
+import { SpeakerFacts } from "@/components/speakers/speaker-facts";
+import { objectPosition } from "@/lib/object-position";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 
 /** Every archive speaker is built ahead; one added in Studio later renders on first visit. */
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/speakers/[slug]">
     : `${speaker.name} at ${event}.`;
   return pageMetadata({
     title: speaker.name,
-    description: [lead, speaker.bio && firstSentence(speaker.bio)]
+    description: [lead, speaker.shortBio ?? (speaker.bio && firstSentence(speaker.bio))]
       .filter(Boolean)
       .join(" "),
     path: `/speakers/${speaker.slug}`,
@@ -82,6 +84,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
                   fill
                   priority
                   sizes="(min-width: 768px) 40vw, 100vw"
+                  style={{ objectPosition: objectPosition(speaker.headshot) }}
                   className="object-cover"
                 />
               </Reveal>
@@ -91,7 +94,9 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
           <div className="md:col-span-6 md:col-start-7">
             {speaker.editionYear ? (
               <Reveal as="p" className="mb-6 text-label text-muted uppercase">
-                {`TEDxHarvardSquare ${speaker.editionYear}`}
+                {[`TEDxHarvardSquare ${speaker.editionYear}`, speaker.kind === "artist" && copy.artistLabel]
+                  .filter(Boolean)
+                  .join(" · ")}
               </Reveal>
             ) : null}
             <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
@@ -107,6 +112,9 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
               <Reveal as="h2" delay={0.15} className="mt-12 text-title font-medium text-balance">
                 {speaker.talk.title}
               </Reveal>
+            ) : null}
+            {speaker.talk?.workingTitle ? (
+              <p className="mt-2 text-small text-muted">{copy.workingTitleLabel}</p>
             ) : null}
             {speaker.talk?.premise ? (
               <Reveal as="p" delay={0.2} className="mt-4 text-lead text-ink-300">
@@ -125,6 +133,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
             {speaker.bio ? (
               <p className="mt-12 max-w-2xl text-body text-ink-200 whitespace-pre-line">{speaker.bio}</p>
             ) : null}
+            <SpeakerFacts speaker={speaker} labels={copy} />
 
             {speaker.links.length > 0 ? (
               <ul className="mt-10 flex flex-wrap gap-3">

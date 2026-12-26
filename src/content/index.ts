@@ -95,7 +95,8 @@ const editionFields = `
 `;
 
 const speakerFields = `
-  "slug": slug.current, name, kind, track, title, organization, bio, credit,
+  "slug": slug.current, name, kind, track, title, organization, shortBio, bio, credit,
+  pronouns, pronunciation, basedIn, funFact, disclaimer, photoCredit,
   "headshot": ${image("headshot")},
   "editionSlug": edition->slug.current,
   "links": coalesce(links[]{ label, href }, []),
@@ -103,7 +104,7 @@ const speakerFields = `
 `;
 
 const talkFields = `
-  "slug": slug.current, title, premise,
+  "slug": slug.current, title, workingTitle, premise,
   "speakerSlug": speaker->slug.current,
   "editionSlug": edition->slug.current,
   videoUrl, "still": ${image("still")}, durationSeconds,
@@ -296,16 +297,17 @@ export async function getSpeaker(slug: Slug): Promise<Speaker | undefined> {
 }
 
 /**
- * The speaker archive: every Flagship speaker (not performers) with their talk
+ * The speaker archive: every Flagship speaker and artist (not performers) with their talk
  * and edition year, newest edition first, then in lineup order.
  */
-const archiveFilter = `_type == "speaker" && track == "flagship" && kind == "speaker"`;
+const archiveFilter = `_type == "speaker" && track == "flagship" && kind in ["speaker", "artist"]`;
 
 const speakerWithTalkFields = `
   ${speakerFields},
   "editionYear": edition->year,
+  "editionStatus": edition->status,
   "talk": *[_type == "talk" && references(^._id)][0]{
-    "slug": slug.current, title, premise, videoUrl, "still": ${image("still")}
+    "slug": slug.current, title, workingTitle, premise, videoUrl, "still": ${image("still")}
   }
 `;
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { Speaker } from "@/content";
+import { objectPosition } from "@/lib/object-position";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
  * This is a teaser for the lineup: every face stays visible on /speakers.
  * On phones there is no hover, so each name carries its portrait inline.
  */
-export function SpeakerNames({ speakers }: { speakers: Speaker[] }) {
+export function SpeakerNames({ speakers, artistLabel }: { speakers: Speaker[]; artistLabel: string }) {
   const [active, setActive] = useState<string | null>(null);
   const shown = speakers.find((s) => s.slug === active) ?? speakers[0];
 
@@ -35,6 +36,7 @@ export function SpeakerNames({ speakers }: { speakers: Speaker[] }) {
                     alt=""
                     fill
                     sizes="56px"
+                    style={{ objectPosition: objectPosition(speaker.headshot) }}
                     className="object-cover"
                   />
                 </span>
@@ -46,6 +48,9 @@ export function SpeakerNames({ speakers }: { speakers: Speaker[] }) {
                 )}
               >
                 {speaker.name}
+                {speaker.kind === "artist" && (
+                  <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">{artistLabel}</span>
+                )}
               </span>
             </Link>
           </li>
@@ -63,6 +68,7 @@ export function SpeakerNames({ speakers }: { speakers: Speaker[] }) {
                   alt=""
                   fill
                   sizes="25vw"
+                  style={{ objectPosition: objectPosition(shown.headshot) }}
                   className="object-cover"
                 />
               )}
