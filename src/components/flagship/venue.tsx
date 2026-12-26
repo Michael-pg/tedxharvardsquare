@@ -36,6 +36,7 @@ export function Venue({
 
   return (
     <section
+      data-dot-scene="rest"
       aria-labelledby="venue-title"
       className="relative isolate flex flex-col justify-end overflow-hidden pb-12 md:pb-16 lg:min-h-svh lg:pt-40"
     >

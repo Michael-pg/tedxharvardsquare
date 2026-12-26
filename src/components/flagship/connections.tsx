@@ -39,7 +39,7 @@ export function Connections({
       )}
       <div className={image ? "col-span-4 flex flex-col gap-10 md:col-span-6 md:col-start-7" : "col-span-4 flex flex-col gap-10 md:col-span-9"}>
         <Reveal as="h2" className="text-display font-medium text-balance">
-          <span id="connections-title">{heading}</span>
+          <span id="connections-title" data-dot-clear>{heading}</span>
         </Reveal>
         {links.length > 0 && (
           <Reveal as="ul" stagger className="divide-y divide-rule">
@@ -53,7 +53,7 @@ export function Connections({
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="group flex items-center justify-between gap-6 py-5"
                   >
-                    <span className="text-heading font-medium text-balance">{link.title}</span>
+                    <span data-dot-clear className="text-heading font-medium text-balance">{link.title}</span>
                     <Arrow
                       aria-hidden="true"
                       className="size-5 shrink-0 text-muted transition-colors duration-fast group-hover:text-foreground group-focus-visible:text-foreground"

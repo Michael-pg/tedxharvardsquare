@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { gsap, timing } from "@/lib/gsap";
@@ -11,9 +10,8 @@ import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { SpeakerWithTalk } from "@/content/types";
 import { objectPosition } from "@/lib/object-position";
-import { cn } from "@/lib/utils";
 import { DOT, SpeakerByline, SpeakerFacts, type SpeakerLabels } from "./speaker-facts";
-import { PrintedPortrait } from "./printed-portrait";
+import { SPEAKER_OFFSET, SpeakerCard } from "./speaker-card";
 
 export type ArchiveEdition = {
   slug: string;
@@ -319,26 +317,6 @@ export function SpeakerArchive({
   );
 }
 
-/** Bands knocked out of line in the large portraits' print, in px. */
-const LEAD_SCATTER = 20;
-
-/**
- * Where each speaker sits: sets of three, one large portrait and two small,
- * the large one changing sides from set to set. On phones the large one runs
- * to the screen's edges and the small two sit side by side, the second lower.
- */
-const placement = (index: number, count: number) => {
-  const set = Math.floor(index / 3);
-  const slot = index % 3;
-  const leadLast = set % 2 === 1;
-  // A single speaker left over always gets the large portrait.
-  const alone = index === count - 1 && slot === 0;
-  const lead = alone || slot === (leadLast ? 2 : 0);
-  if (lead) return { lead, className: alone && leadLast ? "md:col-start-7" : "" };
-  const second = slot === (leadLast ? 1 : 2);
-  return { lead, className: second ? "mt-16 md:mt-64" : "md:mt-24" };
-};
-
 /**
  * One edition: its theme, one line of facts, then the lineup.
  */
@@ -375,15 +353,12 @@ function EditionSection({
         </header>
       </Reveal>
 
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-16 md:grid-cols-12 md:gap-y-32">
-        {edition.speakers.map((speaker, i) => {
-          const { lead, className } = placement(i, edition.speakers.length);
-          return (
-            <li key={speaker.slug} className={cn(lead ? "col-span-2 md:col-span-6" : "md:col-span-3", className)}>
-              <SpeakerCard speaker={speaker} lead={lead} artistLabel={labels.artistLabel} onOpen={onOpen} />
-            </li>
-          );
-        })}
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-12 pb-16 md:grid-cols-3 md:gap-y-24 md:pb-32">
+        {edition.speakers.map((speaker) => (
+          <li key={speaker.slug} className={SPEAKER_OFFSET}>
+            <SpeakerCard speaker={speaker} artistLabel={labels.artistLabel} onOpen={onOpen} />
+          </li>
+        ))}
       </ul>
 
       {edition.performers.length > 0 ? (
@@ -407,75 +382,6 @@ function EditionSection({
 
 /** "Accompanied by …" reads as part of the sentence after a comma. */
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-
-/**
- * A portrait, the name and the talk (or "Artist"): nothing else. The job title, bio and links
- * are one tap away.
- */
-function SpeakerCard({
-  speaker,
-  lead,
-  artistLabel,
-  onOpen,
-}: {
-  speaker: SpeakerWithTalk;
-  /** The large portrait of its set, with larger type. */
-  lead: boolean;
-  artistLabel: string;
-  onOpen: (slug: string) => void;
-}) {
-  const line = speaker.kind === "artist" ? artistLabel : (speaker.talk?.title ?? speaker.title);
-  return (
-    <Link
-      href={speakerPath(speaker.slug)}
-      prefetch={false}
-      onClick={(event) => {
-        // Modified clicks (new tab, new window) follow the link.
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        onOpen(speaker.slug);
-      }}
-      className="group block w-full text-left"
-      aria-haspopup="dialog"
-    >
-      <div className={cn("relative mb-4 md:mb-6", lead && "-mx-6 md:mx-0")}>
-        {speaker.headshot ? (
-          <PrintedPortrait
-            image={speaker.headshot}
-            scatter={lead ? LEAD_SCATTER : 0}
-            sizes={lead ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
-          />
-        ) : (
-          <div className="aspect-4/5 bg-ink-900" />
-        )}
-        {speaker.talk?.videoUrl ? (
-          <span
-            className={cn(
-              "absolute bottom-3 inline-flex items-center gap-2 rounded-full bg-background/80 p-3 text-small text-foreground",
-              lead ? "left-6 px-4 py-2 md:left-4" : "left-3",
-            )}
-          >
-            <Play aria-hidden className="size-3 fill-current" />
-            <span className={lead ? undefined : "sr-only"}>Watch</span>
-          </span>
-        ) : null}
-      </div>
-      <div data-dot-clear>
-        <h3 className={cn("font-medium text-balance", lead ? "text-title" : "text-heading")}>{speaker.name}</h3>
-        {line ? (
-          <p
-            className={cn(
-              "mt-2 text-pretty text-ink-300 transition-colors duration-fast group-hover:text-foreground",
-              lead ? "max-w-xl text-lead" : "text-small md:text-body",
-            )}
-          >
-            {line}
-          </p>
-        ) : null}
-      </div>
-    </Link>
-  );
-}
 
 function StepButton({
   speaker,

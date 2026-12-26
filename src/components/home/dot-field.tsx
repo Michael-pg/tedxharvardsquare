@@ -31,6 +31,49 @@ const GREY = [
   "rgba(150, 150, 160, 0.4)",
   "rgba(190, 190, 198, 0.6)",
 ];
+/**
+ * What the field does while a `data-dot-scene` section is on screen: where the
+ * mass sits (fractions of the viewport), how big and wide it is, how strongly
+ * it shows, and how far it has come apart (`loose`: 0 is the grid, 1 all drift).
+ */
+type Scene = {
+  x: number;
+  y: number;
+  size: number;
+  stretch: number;
+  level: number;
+  loose: number;
+};
+const SCENES: Record<string, Scene> = {
+  /** The page's opening: the mass rises from the lower right, its edge fraying. */
+  rise: { x: 1.02, y: 1.08, size: 0.6, stretch: 1, level: 1, loose: 0 },
+  /** The same mass, further back behind photographs. */
+  recede: {
+    x: 0.98,
+    y: 1.1,
+    size: 0.62,
+    stretch: 1.1,
+    level: 0.35,
+    loose: 0.1,
+  },
+  /** Plain black. */
+  rest: { x: 0.8, y: 0.8, size: 0.5, stretch: 1.6, level: 0, loose: 0.6 },
+  /** Come apart: loose grey dust right across the screen. */
+  scatter: { x: 0.5, y: 0.5, size: 0.42, stretch: 2, level: 1, loose: 0.65 },
+  /** Quiet strays low on the left. */
+  drift: { x: 0, y: 1, size: 0.5, stretch: 1.3, level: 0.4, loose: 0.6 },
+  /** Falling back into line from the right. */
+  gather: {
+    x: 1.05,
+    y: 0.95,
+    size: 0.55,
+    stretch: 1.2,
+    level: 0.6,
+    loose: 0.25,
+  },
+  /** In order: a wide, low glow. */
+  order: { x: 0.55, y: 1.25, size: 0.8, stretch: 1.9, level: 1, loose: 0 },
+};
 /** Where the strays finish, in units of the mass's radius. */
 const STRAY_END = 2.3;
 
@@ -70,7 +113,9 @@ function buildGrid(width: number, height: number): Grid {
   const cols = Math.ceil(width / CELL) + 1;
   const rows = Math.ceil(height / CELL) + 1;
   const cells = cols * rows;
-  const seed = Object.fromEntries(SEEDS.map((k) => [k, new Float64Array(cells)])) as Grid["seed"];
+  const seed = Object.fromEntries(
+    SEEDS.map((k) => [k, new Float64Array(cells)]),
+  ) as Grid["seed"];
   const grid: Grid = {
     cols,
     rows,
@@ -98,11 +143,46 @@ function buildGrid(width: number, height: number): Grid {
   }
   return grid;
 }
+type PlacedScene = { scene: Scene; top: number; bottom: number };
+/** The mass at a height on screen, eased between the middles of the sections around it. */
+function sceneAt(scenes: PlacedScene[], y: number): Scene | undefined {
+  if (!scenes.length) return undefined;
+  const middle = (s: PlacedScene) => (s.top + s.bottom) / 2;
+  const next = scenes.findIndex((s) => middle(s) > y);
+  if (next === 0) return scenes[0].scene;
+  if (next === -1) return scenes[scenes.length - 1].scene;
+  const [a, b] = [scenes[next - 1], scenes[next]];
+  const t = smoothstep(middle(a), middle(b), y);
+  const mix = (key: keyof Scene) => lerp(a.scene[key], b.scene[key], t);
+  return {
+    x: mix("x"),
+    y: mix("y"),
+    size: mix("size"),
+    stretch: mix("stretch"),
+    level: mix("level"),
+    loose: mix("loose"),
+  };
+}
+/** How strongly a row shows, feathered across each border between sections. */
+function sceneLevel(scenes: PlacedScene[], y: number, feather: number) {
+  let level = scenes[0].scene.level;
+  for (let i = 1; i < scenes.length; i++) {
+    const [a, b] = [scenes[i - 1], scenes[i]];
+    // A short section still reaches its own level in its middle.
+    const f = Math.min(feather, (a.bottom - a.top) / 2, (b.bottom - b.top) / 2);
+    level = lerp(level, b.scene.level, smoothstep(b.top - f, b.top + f, y));
+  }
+  return level;
+}
 /** How far the three ripples in `d` can move it, at most. */
 const RIPPLE = 0.07 + 0.045 + 0.05;
 
-const greyBucket = (v: number) => (v < 0.08 ? 0 : v < 0.16 ? 1 : v < 0.33 ? 2 : v < 0.66 ? 3 : 4);
-const redBucket = (v: number) => (v > 0.97 ? RED.length - 1 : Math.min(RED.length - 2, Math.floor(v * (RED.length - 1))));
+const greyBucket = (v: number) =>
+  v < 0.08 ? 0 : v < 0.16 ? 1 : v < 0.33 ? 2 : v < 0.66 ? 3 : 4;
+const redBucket = (v: number) =>
+  v > 0.97
+    ? RED.length - 1
+    : Math.min(RED.length - 2, Math.floor(v * (RED.length - 1)));
 
 /**
  * The home page's one dot layer: a fixed canvas behind everything, so there is
@@ -131,6 +211,12 @@ const redBucket = (v: number) => (v > 0.97 ? RED.length - 1 : Math.min(RED.lengt
  *   fraction of its strength, easing back to full over a long feather above
  *   and below, so the change never reads as an edge.
  *
+ * - `data-dot-scene="scatter"` — on every section of a page whose field should
+ *   change with the story (see `SCENES`). The mass moves, grows and comes
+ *   apart or together continuously between one section's middle and the next,
+ *   and each section shows it at its own level. Takes the place of `stop`,
+ *   `return` and `dim`; sections without one are passed over.
+ *
  * `strength` (0–1) fades the whole field, for pages where it should sit
  * further back than on home. Opaque sections above it simply cover it.
  *
@@ -141,7 +227,13 @@ const redBucket = (v: number) => (v > 0.97 ? RED.length - 1 : Math.min(RED.lengt
  * Under reduced motion it draws single still frames on scroll and resize, and
  * skips the intro.
  */
-export function DotField({ strength = 1, intro = false }: { strength?: number; intro?: boolean }) {
+export function DotField({
+  strength = 1,
+  intro = false,
+}: {
+  strength?: number;
+  intro?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
 
@@ -155,6 +247,7 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     let time = Math.random() * 100;
     let clears: Element[] = [];
     let dims: HTMLElement[] = [];
+    let sceneEls: { el: HTMLElement; scene: Scene }[] = [];
     let grid = buildGrid(0, 0);
     const trail = createPointerTrail();
     // One range, re-pointed at each clearing element every frame.
@@ -164,7 +257,9 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     const red = createDotBatch(RED);
     const grey = createDotBatch(GREY);
     // 0 → 1 over the intro; 1 is the settled field.
-    const gather = { progress: intro && !reducedMotion && introPending() ? 0 : 1 };
+    const gather = {
+      progress: intro && !reducedMotion && introPending() ? 0 : 1,
+    };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -177,7 +272,15 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     };
     const collect = () => {
       clears = Array.from(document.querySelectorAll("[data-dot-clear]"));
-      dims = Array.from(document.querySelectorAll<HTMLElement>("[data-dot-dim]"));
+      dims = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-dot-dim]"),
+      );
+      sceneEls = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-dot-scene]"),
+      ).flatMap((el) => {
+        const scene = SCENES[el.dataset.dotScene ?? ""];
+        return scene ? [{ el, scene }] : [];
+      });
     };
 
     /**
@@ -194,12 +297,20 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
         const shown = style.visibility === "hidden" ? 0 : Number(style.opacity);
         if (shown < 0.01) continue;
         if (el.getAttribute("data-dot-clear") === "wide") {
-          rects.push([box.left, box.top, box.right, box.bottom, WIDE_FEATHER, shown]);
+          rects.push([
+            box.left,
+            box.top,
+            box.right,
+            box.bottom,
+            WIDE_FEATHER,
+            shown,
+          ]);
           continue;
         }
         range.selectNodeContents(el);
         for (const r of range.getClientRects()) {
-          if (r.width > 2) rects.push([r.left, r.top, r.right, r.bottom, TEXT_FEATHER, shown]);
+          if (r.width > 2 && r.right > -100 && r.left < width + 100)
+            rects.push([r.left, r.top, r.right, r.bottom, TEXT_FEATHER, shown]);
         }
       }
       return rects;
@@ -212,24 +323,48 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
       if (!width || !height) return;
       const t = time;
       const docHeight = document.documentElement.scrollHeight;
-      const progress = smoothstep(0, 1, window.scrollY / Math.max(1, docHeight - height));
+      const progress = smoothstep(
+        0,
+        1,
+        window.scrollY / Math.max(1, docHeight - height),
+      );
 
       // Fade out above the first plain-black section, or the footer, whose own
       // glow takes over from here. A `data-dot-return` section further down
       // brings the field back, fading in at its top and out again above the
       // footer.
-      const stopTop = document.querySelector("[data-dot-stop], footer")?.getBoundingClientRect().top ?? Infinity;
-      const returnTop = document.querySelector("[data-dot-return]")?.getBoundingClientRect().top ?? Infinity;
-      const footerTop = document.querySelector("footer")?.getBoundingClientRect().top ?? Infinity;
+      const stopTop =
+        document
+          .querySelector("[data-dot-stop], footer")
+          ?.getBoundingClientRect().top ?? Infinity;
+      const returnTop =
+        document.querySelector("[data-dot-return]")?.getBoundingClientRect()
+          .top ?? Infinity;
+      const footerTop =
+        document.querySelector("footer")?.getBoundingClientRect().top ??
+        Infinity;
       const returning = returnTop < height && footerTop > 0;
-      if (stopTop <= 0 && !returning) return;
+      if (footerTop <= 0 || (!sceneEls.length && stopTop <= 0 && !returning))
+        return;
       const fadeSpan = height * 0.4;
 
       // The mass: anchored lower right, drifting toward a wide, low glow.
-      const cx = lerp(width * 1.02, width * 0.55, progress);
-      const cy = lerp(height * 1.08, height * 1.32, progress);
-      const radius = Math.max(width, height) * lerp(0.6, 0.82, progress);
-      const stretch = lerp(1, 1.9, progress);
+      // With scenes, it follows the section in the middle of the screen instead.
+      const scenes = sceneEls.map(({ el, scene }) => {
+        const box = el.getBoundingClientRect();
+        return { scene, top: box.top, bottom: box.bottom };
+      });
+      const mass = sceneAt(scenes, height / 2) ?? {
+        x: lerp(1.02, 0.55, progress),
+        y: lerp(1.08, 1.32, progress),
+        size: lerp(0.6, 0.82, progress),
+        stretch: lerp(1, 1.9, progress),
+        loose: 0,
+      };
+      const cx = width * mass.x;
+      const cy = height * mass.y;
+      const radius = Math.max(width, height) * mass.size;
+      const stretch = mass.stretch;
       const reach = Math.min(width, height) * 0.2;
 
       const rects = clearRects();
@@ -240,9 +375,22 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
           const box = el.getBoundingClientRect();
           return [box.top, box.bottom, Number(el.dataset.dotDim) || 1];
         })
-        .filter(([top, bottom, level]) => level < 1 && bottom > -dimFeather && top < height + dimFeather);
+        .filter(
+          ([top, bottom, level]) =>
+            level < 1 && bottom > -dimFeather && top < height + dimFeather,
+        );
 
-      const { cols, rows, seed, edgeSin, edgeCos, texSin, texCos, rowSin, rowCos } = grid;
+      const {
+        cols,
+        rows,
+        seed,
+        edgeSin,
+        edgeCos,
+        texSin,
+        texCos,
+        rowSin,
+        rowCos,
+      } = grid;
       const [h1, h2, h3, h5, h6, h7, h8, h9] = SEEDS.map((k) => seed[k]);
       // The time half of every wave, once per frame.
       const sinA = Math.sin(t * 0.25);
@@ -270,13 +418,21 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
         }
         let rowDim = 1;
         for (const [top, bottom, level] of dimBands) {
-          const cover = smoothstep(top - dimFeather, top, gy) * smoothstep(bottom + dimFeather, bottom, gy);
+          const cover =
+            smoothstep(top - dimFeather, top, gy) *
+            smoothstep(bottom + dimFeather, bottom, gy);
           rowDim *= 1 - (1 - level) * cover;
         }
-        const shown = Math.max(
-          smoothstep(stopTop, stopTop - fadeSpan, gy),
-          returning ? smoothstep(returnTop, returnTop + fadeSpan, gy) * smoothstep(footerTop, footerTop - fadeSpan, gy) : 0,
-        );
+        const shown = scenes.length
+          ? sceneLevel(scenes, gy, height * 0.25) *
+            smoothstep(footerTop, footerTop - fadeSpan, gy)
+          : Math.max(
+              smoothstep(stopTop, stopTop - fadeSpan, gy),
+              returning
+                ? smoothstep(returnTop, returnTop + fadeSpan, gy) *
+                    smoothstep(footerTop, footerTop - fadeSpan, gy)
+                : 0,
+            );
         const rowShow = shown * rowDim;
         if (rowShow <= 0) continue;
         for (let col = 0; col < cols; col++) {
@@ -312,10 +468,13 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
             0.045 * (s7 * cosB - c7 * sinB) +
             0.05 * (edgeSin[i] * cosE + edgeCos[i] * sinE);
           // sin(gx · 0.018 + gy · 0.011 + t · 0.9) · sin(gy · 0.024 − t · 0.6)
-          const texture = (texSin[i] * cosT + texCos[i] * sinT) * (rowSin[row] * cosR - rowCos[row] * sinR);
+          const texture =
+            (texSin[i] * cosT + texCos[i] * sinT) *
+            (rowSin[row] * cosR - rowCos[row] * sinR);
           // Dots shrink well past where they used to stop, so the mass thins
           // out into the black instead of ending at a rim.
-          const body = Math.pow(smoothstep(1.32, 0.32, d), 1.25) * (0.8 + 0.2 * texture);
+          const body =
+            Math.pow(smoothstep(1.32, 0.32, d), 1.25) * (0.8 + 0.2 * texture);
           // Strays carry on well past the body, thinning, shrinking and dimming
           // together until they are gone: no distance at which they stop.
           const stray = Math.pow(smoothstep(STRAY_END, 1.0, d), 1.6);
@@ -344,8 +503,12 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
             // so on a pocket that large it slid along the edge while scrolling.
             for (const [l, top, r, b, feather, shown] of rowPockets) {
               if (gx < l - feather * 1.3 || gx > r + feather * 1.3) continue;
-              const q = Math.hypot(Math.max(l - gx, 0, gx - r), Math.max(top - gy, 0, gy - b));
-              const wobble = feather === WIDE_FEATHER ? 0 : texture * feather * 0.3;
+              const q = Math.hypot(
+                Math.max(l - gx, 0, gx - r),
+                Math.max(top - gy, 0, gy - b),
+              );
+              const wobble =
+                feather === WIDE_FEATHER ? 0 : texture * feather * 0.3;
               clear *= 1 - shown * (1 - smoothstep(2, feather, q + wobble));
             }
             if (clear < 0.02) continue;
@@ -353,7 +516,10 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
 
           // The pointer's trail pulls strays back into line, tapering behind it.
           const held = trail.sample(gx, gy, reach);
-          const order = Math.max(smoothstep(1.18, 0.62, d), held);
+          const order = Math.max(
+            smoothstep(1.18, 0.62, d) * (1 - mass.loose),
+            held,
+          );
 
           // Dithered: each dot has its own threshold, so red gives way to
           // loose grey a dot at a time rather than along a line.
@@ -363,20 +529,29 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
             const k = Math.min(1, order * 1.4);
             const x = gx + sx + (h1[i] - 0.5) * CELL * (1 - k);
             const y = gy + sy + (h2[i] - 0.5) * CELL * (1 - k);
-            red.add(redBucket(v * 0.92), x, y, CELL * 0.46 * Math.pow(v, 0.85) * arrive);
+            red.add(
+              redBucket(v * 0.92),
+              x,
+              y,
+              CELL * 0.46 * Math.pow(v, 0.85) * arrive,
+            );
           } else {
             // The fraying edge: dots come loose and drift outward, fading.
             const loose = 1 - order;
             // Fewer strays the further out, so the density thins as well.
-            if (h7[i] > (0.42 - loose * 0.2) * smoothstep(STRAY_END, 1.2, d)) continue;
+            if (h7[i] > (0.42 - loose * 0.2) * smoothstep(STRAY_END, 1.2, d))
+              continue;
             const cycle = (t * (0.05 + h8[i] * 0.07) + h9[i]) % 1;
             const push = cycle * CELL * 7 * loose;
             const ux = c1 * stretch;
             const uy = s1;
             const n = Math.hypot(ux, uy) || 1;
-            const x = gx + sx + (ux / n) * push + (h1[i] - 0.5) * CELL * 2.4 * loose;
-            const y = gy + sy + (uy / n) * push + (h2[i] - 0.5) * CELL * 2.4 * loose;
-            const v = Math.max(body, stray * 0.3) * (1 - cycle * 0.8) * clear * arrive;
+            const x =
+              gx + sx + (ux / n) * push + (h1[i] - 0.5) * CELL * 2.4 * loose;
+            const y =
+              gy + sy + (uy / n) * push + (h2[i] - 0.5) * CELL * 2.4 * loose;
+            const v =
+              Math.max(body, stray * 0.3) * (1 - cycle * 0.8) * clear * arrive;
             // Radius runs to zero with v, so this cut is below a pixel.
             if (v < 0.015) continue;
             grey.add(greyBucket(v), x, y, CELL * 0.28 * Math.pow(v, 0.6));
@@ -421,7 +596,12 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     if (reducedMotion) {
       window.addEventListener("scroll", draw, { passive: true });
     } else {
-      if (gather.progress < 1) gsap.to(gather, { progress: 1, duration: INTRO.gather, ease: "power2.out" });
+      if (gather.progress < 1)
+        gsap.to(gather, {
+          progress: 1,
+          duration: INTRO.gather,
+          ease: "power2.out",
+        });
       gsap.ticker.add(tick);
       window.addEventListener("pointermove", onMove, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
@@ -437,5 +617,11 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     };
   }, [reducedMotion, strength, intro]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 size-full" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 size-full"
+    />
+  );
 }
