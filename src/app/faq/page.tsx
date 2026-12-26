@@ -27,7 +27,7 @@ export default async function FaqPage() {
       <SiteNav />
       <main id="main" className="px-6 pt-40 pb-32 md:pt-56">
         <header className="mb-20 max-w-4xl md:mb-28">
-          <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
+          <SplitReveal as="h1" by="chars" onScroll={false} className="text-hero font-medium">
             {copy.title}
           </SplitReveal>
         </header>

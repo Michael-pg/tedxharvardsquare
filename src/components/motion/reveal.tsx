@@ -17,6 +17,8 @@ type RevealProps = {
    * Use for lists; the container itself stays put.
    */
   stagger?: boolean;
+  /** `false` plays on load: for a first screen, whose lower edge the scroll trigger would leave hidden. */
+  onScroll?: boolean;
 };
 
 /**
@@ -30,6 +32,7 @@ export function Reveal({
   delay = 0,
   y = 24,
   stagger = false,
+  onScroll = true,
 }: RevealProps) {
   const container = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -54,12 +57,12 @@ export function Reveal({
         ease: timing.ease.out,
         delay,
         stagger: stagger ? timing.stagger.base : 0,
-        scrollTrigger: { trigger: element, start: "top 85%", once: true },
+        scrollTrigger: onScroll ? { trigger: element, start: "top 85%", once: true } : undefined,
       });
     },
     // The preference reads false until hydration, so the first run may already
     // have hidden the content; revert it, or it stays hidden for good.
-    { scope: container, dependencies: [reducedMotion, delay, y, stagger], revertOnUpdate: true },
+    { scope: container, dependencies: [reducedMotion, delay, y, stagger, onScroll], revertOnUpdate: true },
   );
 
   // TypeScript collapses props to `never` when a polymorphic `as` is combined

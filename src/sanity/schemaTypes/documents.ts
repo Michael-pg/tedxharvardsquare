@@ -610,13 +610,15 @@ export const speaker = defineType({
     defineField({ name: "pronouns", group: "profile", type: "string", description: 'e.g. "She/her". Leave empty if not given.' }),
     defineField({
       name: "pronunciation",
+      // Not shown since the details were cut back (2026-12-26); kept so the answers survive.
+      hidden: true,
       group: "profile",
       title: "How to say the name",
       type: "string",
       description: 'e.g. "DEH-niz Kahp-TAHN".',
     }),
     defineField({ name: "basedIn", group: "profile", title: "Based in", type: "string", description: 'e.g. "Seattle, Washington".' }),
-    defineField({ name: "funFact", group: "profile", title: "Fun fact", type: "string" }),
+    defineField({ name: "funFact", group: "profile", title: "Fun fact", type: "string", hidden: true }),
     defineField({
       name: "headshot",
       group: "photo",

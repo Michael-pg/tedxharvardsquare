@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Reveal } from "@/components/motion/reveal";
-import { SplitReveal } from "@/components/motion/split-reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getArchiveSpeaker, getPageCopy, getSiteSettings, getSpeakerArchive } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
 import { speakerJsonLd } from "@/lib/structured-data";
 import { youTubeId } from "@/lib/youtube";
-import { SpeakerByline, SpeakerFacts } from "@/components/speakers/speaker-facts";
+import { SpeakerByline, SpeakerFacts, SpeakerLinks, StackedName } from "@/components/speakers/speaker-facts";
 import { PrintedPortrait } from "@/components/speakers/printed-portrait";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 
@@ -90,15 +89,16 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
           </div>
 
           <div className="md:col-span-6 md:col-start-7">
-            <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
-              {speaker.name}
-            </SplitReveal>
+            <Reveal as="h1" onScroll={false} className="text-statement font-medium">
+              <StackedName name={speaker.name} />
+            </Reveal>
             {role ? (
-              <Reveal as="p" delay={0.1} className="mt-4 text-lead text-pretty text-ink-300">
+              <Reveal as="p" delay={0.1} className="mt-5 text-heading text-pretty text-ink-200">
                 {role}
               </Reveal>
             ) : null}
             <SpeakerByline speaker={speaker} year={speaker.editionYear} labels={copy} />
+            <SpeakerLinks speaker={speaker} className="mt-8" />
 
             {speaker.talk ? (
               <Reveal as="h2" delay={0.15} className="mt-14 text-title font-medium text-balance">
@@ -111,7 +111,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
               </Reveal>
             ) : null}
             {speaker.talk?.premise ? (
-              <Reveal as="p" delay={0.2} className="mt-4 text-lead text-ink-300">
+              <Reveal as="p" delay={0.2} className="mt-5 text-lead text-ink-100">
                 {speaker.talk.premise}
               </Reveal>
             ) : null}
@@ -125,27 +125,10 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
             ) : null}
 
             {speaker.bio ? (
-              <p className="mt-12 max-w-2xl text-body text-ink-200 whitespace-pre-line">{speaker.bio}</p>
+              <p className="mt-12 max-w-2xl text-lead text-ink-300 whitespace-pre-line">{speaker.bio}</p>
             ) : null}
             <SpeakerFacts speaker={speaker} labels={copy} />
 
-            {speaker.links.length > 0 ? (
-              <ul className="mt-10 flex flex-wrap gap-3">
-                {speaker.links.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-rule px-4 py-2 text-small transition-colors hover:border-foreground"
-                    >
-                      {link.label}
-                      <ArrowUpRight aria-hidden className="size-4" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
         </article>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { gsap, timing } from "@/lib/gsap";
@@ -10,7 +10,7 @@ import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { SpeakerWithTalk } from "@/content/types";
 import { objectPosition } from "@/lib/object-position";
-import { DOT, SpeakerByline, SpeakerFacts, type SpeakerLabels } from "./speaker-facts";
+import { SpeakerByline, SpeakerFacts, SpeakerLinks, StackedName, type SpeakerLabels } from "./speaker-facts";
 import { SPEAKER_OFFSET, SpeakerCard } from "./speaker-card";
 
 export type ArchiveEdition = {
@@ -238,7 +238,7 @@ export function SpeakerArchive({
               {/* The only thing that scrolls; it never hands the scroll on to the page. */}
               <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-12 md:px-12 md:pt-12">
                 {open.headshot ? (
-                  <div className="relative -mx-6 mb-8 aspect-4/5 overflow-hidden bg-ink-800 md:hidden">
+                  <div className="relative -mx-6 mb-6 aspect-square overflow-hidden bg-ink-800 md:hidden">
                     <Image
                       key={open.slug}
                       src={open.headshot.src}
@@ -251,13 +251,14 @@ export function SpeakerArchive({
                   </div>
                 ) : null}
 
-                <h2 id="speaker-dialog-name" className="text-display text-balance md:pr-12 md:text-title font-medium text-balance">
-                  {open.name}
+                <h2 id="speaker-dialog-name" className="text-statement font-medium md:pr-12 md:text-display">
+                  <StackedName name={open.name} />
                 </h2>
-                {role ? <p className="mt-3 text-lead text-pretty text-ink-300">{role}</p> : null}
+                {role ? <p className="mt-4 text-heading text-pretty text-ink-200">{role}</p> : null}
                 <SpeakerByline speaker={open} year={open.editionYear} labels={labels} />
+                <SpeakerLinks speaker={open} className="mt-6" />
                 {open.talk ? (
-                  <h3 className="mt-12 text-title font-medium text-balance">
+                  <h3 className="mt-14 text-title font-medium text-balance">
                     {open.talk.title}
                     {open.talk.workingTitle ? (
                       <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
@@ -266,7 +267,7 @@ export function SpeakerArchive({
                     ) : null}
                   </h3>
                 ) : null}
-                {open.talk?.premise ? <p className="mt-4 text-lead text-ink-300">{open.talk.premise}</p> : null}
+                {open.talk?.premise ? <p className="mt-5 text-lead text-ink-100">{open.talk.premise}</p> : null}
 
                 {videoId ? (
                   <YouTubeEmbed
@@ -278,27 +279,9 @@ export function SpeakerArchive({
                 ) : null}
 
                 {open.bio ? (
-                  <p className="mt-8 text-body text-ink-200 whitespace-pre-line">{open.bio}</p>
+                  <p className="mt-10 text-lead text-ink-300 whitespace-pre-line">{open.bio}</p>
                 ) : null}
                 <SpeakerFacts speaker={open} labels={labels} />
-
-                {open.links.length > 0 ? (
-                  <ul className="mt-8 flex flex-wrap gap-3">
-                    {open.links.map((link) => (
-                      <li key={link.href}>
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full border border-rule px-4 py-2 text-small transition-colors hover:border-foreground"
-                        >
-                          {link.label}
-                          <ArrowUpRight aria-hidden className="size-4" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </div>
 
               {/* Pinned under the text: step through the archive without closing. */}
@@ -318,7 +301,7 @@ export function SpeakerArchive({
 }
 
 /**
- * One edition: its theme, one line of facts, then the lineup.
+ * One edition: its year and theme, then the lineup.
  */
 function EditionSection({
   edition,
@@ -331,25 +314,19 @@ function EditionSection({
   labels: SpeakerLabels;
   onOpen: (slug: string) => void;
 }) {
-  const talks = edition.speakers.filter((s) => s.kind === "speaker" && s.talk).length;
   const titleId = `edition-${edition.number}`;
   return (
     <section aria-labelledby={titleId} className="pb-32 md:pb-56">
-      <Reveal className="mb-12 max-w-5xl md:mb-24">
-        <header data-dot-clear>
+      {/* The year as large as the theme: the two together say which edition. */}
+      <Reveal className="mb-12 md:mb-24">
+        <header
+          data-dot-clear
+          className="flex flex-col gap-3 md:flex-row-reverse md:items-baseline md:justify-between md:gap-12"
+        >
+          <p className="text-mega font-medium text-muted">{edition.year}</p>
           <h2 id={titleId} className="scroll-mt-32 text-statement font-medium text-balance">
             {edition.theme ?? `Edition ${edition.number}`}
           </h2>
-          <p className="mt-4 text-lead text-pretty text-ink-300 md:mt-6">
-            {[
-              edition.theme && `Edition ${edition.number}`,
-              edition.when,
-              edition.venue,
-              talks > 0 && `${talks} talks`,
-            ]
-              .filter(Boolean)
-              .join(DOT)}
-          </p>
         </header>
       </Reveal>
 

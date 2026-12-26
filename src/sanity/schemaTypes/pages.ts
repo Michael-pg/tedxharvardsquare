@@ -228,6 +228,8 @@ export const speakersPage = defineType({
   ],
   fields: [
     copyField("title", "Title", "", { fieldset: "header" }),
+    copyField("statement", "Why speakers matter", "One sentence, large, under the title.", { fieldset: "header", rows: 2 }),
+    copyField("about", "What this page is", "One or two sentences under the statement.", { fieldset: "header", rows: 3 }),
     copyField("intro", "Intro", "", { fieldset: "header", rows: 4, hidden: true }),
     copyField("lineupNote", "Until the lineup is announced", "The edition's own Speakers note, if set, takes its place.", { fieldset: "next" }),
     copyField("flagshipLabel", "Button", "Links to the Flagship page.", { fieldset: "next" }),
@@ -236,11 +238,11 @@ export const speakersPage = defineType({
     copyField("backLabel", "Back link on each speaker's page", "Returns to the Speakers page.", { fieldset: "archive" }),
     copyField("artistLabel", "Artist label", "Marks people whose kind is Artist.", { fieldset: "details" }),
     copyField("workingTitleLabel", "Working title label", "Beside a talk title marked as a working title.", { fieldset: "details" }),
-    copyField("pronunciationLabel", "Pronunciation label", "", { fieldset: "details" }),
+    copyField("pronunciationLabel", "Pronunciation label", "", { fieldset: "details", hidden: true }),
     // Pronouns read on their own since the details became one line.
     copyField("pronounsLabel", "Pronouns label", "", { fieldset: "details", hidden: true }),
     copyField("basedInLabel", "Based in label", "", { fieldset: "details" }),
-    copyField("funFactLabel", "Fun fact label", "", { fieldset: "details" }),
+    copyField("funFactLabel", "Fun fact label", "", { fieldset: "details", hidden: true }),
     copyField("photoCreditLabel", "Photo credit label", "Before the photographer's name.", { fieldset: "details" }),
     seoField,
     shareTaglineField,
