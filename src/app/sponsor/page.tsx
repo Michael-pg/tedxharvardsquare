@@ -6,7 +6,7 @@ import { SplitReveal } from "@/components/motion/split-reveal";
 import { Reveal } from "@/components/motion/reveal";
 import { PartnerWall } from "@/components/sponsor/partner-wall";
 import { SquareLink } from "@/components/ui/square-link";
-import { getMenuImages, getPageCopy, getPartners, getSiteSettings, getSponsorPage, type Image as ImageContent } from "@/content";
+import { getPageCopy, getPartners, getSiteSettings, getSponsorPage, type Image as ImageContent } from "@/content";
 import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -38,15 +38,14 @@ const Photo = ({ image, ratio, sizes }: { image: ImageContent; ratio: string; si
 );
 
 export default async function SponsorPage() {
-  const [site, page, copy, partners, menuImages] = await Promise.all([
+  const [site, page, copy, partners] = await Promise.all([
     getSiteSettings(),
     getSponsorPage(),
     getPageCopy("sponsorPage"),
     getPartners(),
-    getMenuImages(),
   ]);
   const logoPartners = partners.filter((partner) => partner.logoOnDark ?? partner.logo);
-  const photo = page?.photo ?? menuImages.sponsor;
+  const photo = page?.photo ?? eventPhotos.sponsorHeader[0];
   const [lead, ...rest] = page?.body ?? [];
   // Until Studio has pitch photos, two from the last Flagship stand in: the
   // room a partner is reaching.

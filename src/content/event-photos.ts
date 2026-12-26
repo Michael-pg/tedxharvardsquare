@@ -14,6 +14,11 @@ const photo = (name: string, alt: string, focus?: Image["focus"], size = { width
 });
 
 export const eventPhotos = {
+  /** /sponsor, across the top, until Sponsor → Photo is filled. */
+  sponsorHeader: [
+    // DSC_1779
+    photo("audience-red-seats", "Rows of audience members in red theater seats watch the stage.", { x: 0.5, y: 0.6 }),
+  ],
   /** /sponsor, beside the pitch, until Sponsor → Pitch photos is filled. */
   sponsor: [
     // DSC_1658, cropped above a sign naming an organisation that is not a current partner
