@@ -308,7 +308,8 @@ const speakerWithTalkFields = `
   "editionYear": edition->year,
   "editionStatus": edition->status,
   "talk": select(kind != "artist" => *[_type == "talk" && references(^._id)][0]{
-    "slug": slug.current, title, workingTitle, premise, videoUrl, "still": ${image("still")}
+    "slug": slug.current, title, workingTitle, premise, videoUrl, "still": ${image("still")},
+    "topics": coalesce(topics[]->label, [])
   })
 `;
 
@@ -316,7 +317,7 @@ export async function getSpeakerArchive(): Promise<SpeakerWithTalk[]> {
   return fetchContent(
     `*[${archiveFilter}] | order(edition->year desc, order asc, name asc){ ${speakerWithTalkFields} }`,
     {},
-    ["speaker", "talk", "edition"],
+    ["speaker", "talk", "edition", "topic"],
   );
 }
 
@@ -325,7 +326,7 @@ export async function getArchiveSpeaker(slug: Slug): Promise<SpeakerWithTalk | u
   const speaker = await fetchContent<SpeakerWithTalk | null>(
     `*[${archiveFilter} && slug.current == $slug][0]{ ${speakerWithTalkFields} }`,
     { slug },
-    ["speaker", "talk", "edition"],
+    ["speaker", "talk", "edition", "topic"],
   );
   return speaker ?? undefined;
 }

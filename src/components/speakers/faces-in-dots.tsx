@@ -7,12 +7,13 @@ import { cn } from "@/lib/utils";
 import type { Image as ImageContent } from "@/content";
 
 /** How long each face holds before the next prints over it. */
-const HOLD_MS = 4500;
+const HOLD_MS = 2800;
 
 /**
- * The lineup, one face at a time, printed in the site's red dots: each settles
- * in from the top as the last one fades. Everyone gets the same size and the
- * same time. Decoration: the portraits themselves are further down the page.
+ * The lineup, one face at a time, printed in the site's red dots: the first
+ * settles in from the top, the rest fade through one another. Everyone gets the same size and the
+ * same time. The dots are coarse and the picture soft, so a face is a presence
+ * rather than a likeness. Decoration: the portraits themselves are further down the page.
  * Under reduced motion the first face simply stays.
  */
 export function FacesInDots({ images, className }: { images: ImageContent[]; className?: string }) {
@@ -31,7 +32,8 @@ export function FacesInDots({ images, className }: { images: ImageContent[]; cla
 
   return (
     <div ref={root} aria-hidden="true" className={cn("pointer-events-none", className)}>
-      {[turn - 1, turn].map((t) => {
+      {/* The next face waits ready behind, so every change is a whole face. */}
+      {[turn - 1, turn, turn + 1].map((t) => {
         const image = t >= 0 ? images[t % images.length] : undefined;
         return (
           image && (
@@ -42,9 +44,10 @@ export function FacesInDots({ images, className }: { images: ImageContent[]; cla
               <HalftonePhoto
                 image={{ ...image, alt: "" }}
                 focus={image.focus ?? { x: 0.5, y: 0.3 }}
-                cell={10}
-                blur={0.4}
-                quiet
+                cell={12}
+                blur={0.6}
+                corner
+                settle={t === 0 ? 1.4 : 0}
                 className="size-full"
               />
             </div>

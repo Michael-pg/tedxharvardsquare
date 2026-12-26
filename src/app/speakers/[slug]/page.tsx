@@ -10,7 +10,7 @@ import { getArchiveSpeaker, getPageCopy, getSiteSettings, getSpeakerArchive } fr
 import { pageMetadata } from "@/lib/metadata";
 import { speakerJsonLd } from "@/lib/structured-data";
 import { youTubeId } from "@/lib/youtube";
-import { SpeakerByline, SpeakerFacts, SpeakerLinks, StackedName } from "@/components/speakers/speaker-facts";
+import { SpeakerFacts, SpeakerLinks, SpeakerName, SpeakerTags } from "@/components/speakers/speaker-facts";
 import { PrintedPortrait } from "@/components/speakers/printed-portrait";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 
@@ -76,28 +76,29 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
         <article className="grid gap-12 md:grid-cols-12 md:gap-x-8">
           <div className="md:col-span-5">
             {speaker.headshot ? (
-              // The portrait prints in dots and develops as the page scrolls.
-              <PrintedPortrait
-                image={speaker.headshot}
-                sizes="(min-width: 768px) 40vw, 100vw"
-                scatter={20}
-                color
-                priority
-                className="-mx-6 md:sticky md:top-32 md:mx-0"
-              />
+              <div className="relative -mx-6 md:sticky md:top-32 md:mx-0">
+                {/* The portrait prints in dots and develops as the page scrolls. */}
+                <PrintedPortrait
+                  image={speaker.headshot}
+                  sizes="(min-width: 768px) 40vw, 100vw"
+                  scatter={20}
+                  color
+                  priority
+                />
+                <SpeakerTags speaker={speaker} labels={copy} />
+              </div>
             ) : null}
           </div>
 
           <div className="md:col-span-6 md:col-start-7">
             <Reveal as="h1" onScroll={false} className="text-statement font-medium md:text-display">
-              <StackedName name={speaker.name} />
+              <SpeakerName name={speaker.name} />
             </Reveal>
             {role ? (
               <Reveal as="p" delay={0.1} className="mt-5 text-heading text-pretty text-ink-200">
                 {role}
               </Reveal>
             ) : null}
-            <SpeakerByline speaker={speaker} year={speaker.editionYear} labels={copy} />
             <SpeakerLinks speaker={speaker} className="mt-8" />
 
             {speaker.talk ? (

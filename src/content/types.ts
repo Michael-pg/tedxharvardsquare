@@ -161,7 +161,10 @@ export type Talk = {
 
 /** A speaker as the archive shows them: person, talk, and edition together. */
 export type SpeakerWithTalk = Speaker & {
-  talk?: Pick<Talk, "slug" | "title" | "workingTitle" | "premise" | "videoUrl" | "still">;
+  talk?: Pick<Talk, "slug" | "title" | "workingTitle" | "premise" | "videoUrl" | "still"> & {
+    /** Topic labels, in the order Studio holds them. */
+    topics?: string[];
+  };
   editionYear?: number;
   editionStatus?: Edition["status"];
 };
