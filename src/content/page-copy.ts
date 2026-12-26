@@ -60,6 +60,7 @@ export const pageCopy = {
   },
   speakersPage: {
     title: "Speakers",
+    about: "Everyone who has stood up to share an idea at TEDxHarvardSquare, and everyone about to.",
     lineupNote: "Lineup to be announced.",
     flagshipLabel: "About the Flagship",
     alsoOnStageHeading: "Also on stage",

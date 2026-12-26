@@ -21,7 +21,6 @@ import {
   getPastEditions,
   getSiteSettings,
   getSpeakerArchive,
-  getSpeakers,
   getTopics,
   type PastEdition,
 } from "@/content";
@@ -75,8 +74,10 @@ const toRow = (edition: PastEdition): PastEditionRow => ({
  * and any part left empty is simply not shown; the headings and buttons from
  * Pages → Flagship (`words`).
  *
- * The dot field runs behind the poster and, quieter, the day, and stops at
- * Speakers.
+ * One dot field runs the whole page and tells the theme, Against Entropy, as
+ * the reader scrolls (`data-dot-scene`, see `DotField`): it frays behind the
+ * poster, rests for the speakers, comes apart around the topics, drifts behind
+ * the past editions, gathers beside the people, and is whole again at the close.
  */
 export default async function FlagshipPage() {
   const [site, words, speakerWords, edition, archive, home, topics, pastEditions] = await Promise.all([
@@ -89,7 +90,7 @@ export default async function FlagshipPage() {
     getTopics(),
     getPastEditions(),
   ]);
-  const lineup = edition ? (await getSpeakers(edition.slug)).filter((s) => s.kind !== "performer") : [];
+  const lineup = edition ? archive.filter((s) => s.editionYear === edition.year) : [];
 
   const title = edition ? `TEDxHarvardSquare ${edition.year}` : "TEDxHarvardSquare";
   const copy = edition?.page;
@@ -149,16 +150,16 @@ export default async function FlagshipPage() {
         />
 
         {/* The day: the reasons as photos, a paragraph each. The hero's dot
-            field carries on behind it, quieter, and stops at Speakers. */}
+            field carries on behind it, quieter, and rests at Speakers. */}
         {copy && copy.reasons.length > 0 && (
-          <section data-dot-dim="0.35" aria-label="The day" className="px-6 pt-16 pb-20 md:pt-24 md:pb-32">
+          <section data-dot-scene="recede" aria-label="The day" className="px-6 pt-16 pb-20 md:pt-24 md:pb-32">
             <TheDay reasons={copy.reasons} />
           </section>
         )}
 
         {/* The lineup as names, or the shape of one until it is announced. */}
         {edition && (
-          <section data-dot-stop aria-labelledby="speakers-title" className="relative bg-background px-6 py-24 md:py-40">
+          <section data-dot-scene="rest" aria-labelledby="speakers-title" className="px-6 pt-24 md:pt-40">
             <Reveal as="h2" className="mb-12 flex flex-wrap items-baseline justify-between gap-x-6 text-statement font-medium md:mb-20 md:text-mega">
               <span id="speakers-title">{words.speakersHeading}</span>
               <span className="text-muted">{edition.year}</span>
@@ -204,16 +205,16 @@ export default async function FlagshipPage() {
 
         {/* Every Flagship so far, a row each: proof, just before the ask. */}
         {pastEditions.length > 0 && (
-          <section id="editions" aria-labelledby="editions-title" className="scroll-mt-16 px-6 py-20 md:py-32">
+          <section id="editions" data-dot-scene="drift" aria-labelledby="editions-title" className="scroll-mt-16 px-6 py-20 md:py-32">
             <Reveal as="h2" className="mb-10 text-display font-medium md:mb-14">
-              <span id="editions-title">{words.editionsHeading}</span>
+              <span id="editions-title" data-dot-clear>{words.editionsHeading}</span>
             </Reveal>
             <EditionList editions={pastEditions.map(toRow)} watchLabel={words.watchTalksLabel} />
           </section>
         )}
 
         {/* The people in the room, and the ways to stay among them. */}
-        <section aria-labelledby="connections-title" className="px-6 pt-4 pb-24 md:pt-8 md:pb-40">
+        <section data-dot-scene="gather" aria-labelledby="connections-title" className="px-6 pt-4 pb-24 md:pt-8 md:pb-40">
           <Connections
             heading={words.connectionsHeading}
             image={copy?.audienceImage}
@@ -234,11 +235,11 @@ export default async function FlagshipPage() {
             </div>
           </section>
         )}
-        {/* The close: the dot field comes back behind one last ask, and hands
+        {/* The close: the dots are back in order behind one last ask, and hand
             over to the footer's glow. */}
         {edition && joinHref && (
           <section
-            data-dot-return
+            data-dot-scene="order"
             aria-labelledby="close-title"
             className="flex min-h-svh flex-col items-center justify-center px-6 py-32 text-center"
           >

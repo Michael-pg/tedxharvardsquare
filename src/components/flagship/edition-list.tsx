@@ -49,7 +49,7 @@ export function EditionList({ editions, watchLabel }: { editions: PastEditionRow
                 />
               )}
             </div>
-            <div className="col-span-4 flex flex-col gap-2 md:col-span-7">
+            <div data-dot-clear className="col-span-4 flex flex-col gap-2 md:col-span-7">
               <h3 className="text-title font-medium text-balance">{edition.title}</h3>
               <p className="text-body text-muted">{meta.join(" · ")}</p>
               {edition.recap && <p className="max-w-xl text-body text-ink-300">{edition.recap}</p>}

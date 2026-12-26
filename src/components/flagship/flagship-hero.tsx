@@ -29,7 +29,7 @@ export function FlagshipHero({
   action?: { label: string; href: string };
 }) {
   return (
-    <section className="flex min-h-svh flex-col px-6 pt-24 pb-7 md:pt-28">
+    <section data-dot-scene="rise" className="flex min-h-svh flex-col px-6 pt-24 pb-7 md:pt-28">
       {(when || venue || city) && (
         <p data-dot-clear className="flex w-fit flex-col text-body font-bold">
           {when && <span>{when}</span>}

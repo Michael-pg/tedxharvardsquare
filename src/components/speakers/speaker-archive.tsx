@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { gsap, timing } from "@/lib/gsap";
@@ -11,9 +10,8 @@ import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { SpeakerWithTalk } from "@/content/types";
 import { objectPosition } from "@/lib/object-position";
-import { cn } from "@/lib/utils";
-import { DOT, SpeakerByline, SpeakerFacts, type SpeakerLabels } from "./speaker-facts";
-import { PrintedPortrait } from "./printed-portrait";
+import { SpeakerByline, SpeakerFacts, SpeakerLinks, StackedName, type SpeakerLabels } from "./speaker-facts";
+import { SPEAKER_OFFSET, SpeakerCard } from "./speaker-card";
 
 export type ArchiveEdition = {
   slug: string;
@@ -240,7 +238,7 @@ export function SpeakerArchive({
               {/* The only thing that scrolls; it never hands the scroll on to the page. */}
               <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-12 md:px-12 md:pt-12">
                 {open.headshot ? (
-                  <div className="relative -mx-6 mb-8 aspect-4/5 overflow-hidden bg-ink-800 md:hidden">
+                  <div className="relative -mx-6 mb-6 aspect-square overflow-hidden bg-ink-800 md:hidden">
                     <Image
                       key={open.slug}
                       src={open.headshot.src}
@@ -253,13 +251,14 @@ export function SpeakerArchive({
                   </div>
                 ) : null}
 
-                <h2 id="speaker-dialog-name" className="text-display text-balance md:pr-12 md:text-title font-medium text-balance">
-                  {open.name}
+                <h2 id="speaker-dialog-name" className="text-statement font-medium md:pr-12 md:text-display">
+                  <StackedName name={open.name} />
                 </h2>
-                {role ? <p className="mt-3 text-lead text-pretty text-ink-300">{role}</p> : null}
+                {role ? <p className="mt-4 text-heading text-pretty text-ink-200">{role}</p> : null}
                 <SpeakerByline speaker={open} year={open.editionYear} labels={labels} />
+                <SpeakerLinks speaker={open} className="mt-6" />
                 {open.talk ? (
-                  <h3 className="mt-12 text-title font-medium text-balance">
+                  <h3 className="mt-14 text-title font-medium text-balance">
                     {open.talk.title}
                     {open.talk.workingTitle ? (
                       <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
@@ -268,7 +267,7 @@ export function SpeakerArchive({
                     ) : null}
                   </h3>
                 ) : null}
-                {open.talk?.premise ? <p className="mt-4 text-lead text-ink-300">{open.talk.premise}</p> : null}
+                {open.talk?.premise ? <p className="mt-5 text-lead text-ink-100">{open.talk.premise}</p> : null}
 
                 {videoId ? (
                   <YouTubeEmbed
@@ -280,27 +279,9 @@ export function SpeakerArchive({
                 ) : null}
 
                 {open.bio ? (
-                  <p className="mt-8 text-body text-ink-200 whitespace-pre-line">{open.bio}</p>
+                  <p className="mt-10 text-lead text-ink-300 whitespace-pre-line">{open.bio}</p>
                 ) : null}
                 <SpeakerFacts speaker={open} labels={labels} />
-
-                {open.links.length > 0 ? (
-                  <ul className="mt-8 flex flex-wrap gap-3">
-                    {open.links.map((link) => (
-                      <li key={link.href}>
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full border border-rule px-4 py-2 text-small transition-colors hover:border-foreground"
-                        >
-                          {link.label}
-                          <ArrowUpRight aria-hidden className="size-4" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </div>
 
               {/* Pinned under the text: step through the archive without closing. */}
@@ -319,28 +300,8 @@ export function SpeakerArchive({
   );
 }
 
-/** Bands knocked out of line in the large portraits' print, in px. */
-const LEAD_SCATTER = 20;
-
 /**
- * Where each speaker sits: sets of three, one large portrait and two small,
- * the large one changing sides from set to set. On phones the large one runs
- * to the screen's edges and the small two sit side by side, the second lower.
- */
-const placement = (index: number, count: number) => {
-  const set = Math.floor(index / 3);
-  const slot = index % 3;
-  const leadLast = set % 2 === 1;
-  // A single speaker left over always gets the large portrait.
-  const alone = index === count - 1 && slot === 0;
-  const lead = alone || slot === (leadLast ? 2 : 0);
-  if (lead) return { lead, className: alone && leadLast ? "md:col-start-7" : "" };
-  const second = slot === (leadLast ? 1 : 2);
-  return { lead, className: second ? "mt-16 md:mt-64" : "md:mt-24" };
-};
-
-/**
- * One edition: its theme, one line of facts, then the lineup.
+ * One edition: its theme and year as one line, then the lineup.
  */
 function EditionSection({
   edition,
@@ -353,37 +314,26 @@ function EditionSection({
   labels: SpeakerLabels;
   onOpen: (slug: string) => void;
 }) {
-  const talks = edition.speakers.filter((s) => s.kind === "speaker" && s.talk).length;
   const titleId = `edition-${edition.number}`;
   return (
     <section aria-labelledby={titleId} className="pb-32 md:pb-56">
-      <Reveal className="mb-12 max-w-5xl md:mb-24">
-        <header data-dot-clear>
-          <h2 id={titleId} className="scroll-mt-32 text-statement font-medium text-balance">
-            {edition.theme ?? `Edition ${edition.number}`}
-          </h2>
-          <p className="mt-4 text-lead text-pretty text-ink-300 md:mt-6">
-            {[
-              edition.theme && `Edition ${edition.number}`,
-              edition.when,
-              edition.venue,
-              talks > 0 && `${talks} talks`,
-            ]
-              .filter(Boolean)
-              .join(DOT)}
-          </p>
-        </header>
+      <Reveal className="mb-12 md:mb-24">
+        <h2
+          id={titleId}
+          data-dot-clear
+          className="flex scroll-mt-32 flex-wrap items-baseline justify-between gap-x-6 text-statement font-medium"
+        >
+          <span>{edition.theme ?? `Edition ${edition.number}`}</span>
+          <span className="text-muted">{edition.year}</span>
+        </h2>
       </Reveal>
 
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-16 md:grid-cols-12 md:gap-y-32">
-        {edition.speakers.map((speaker, i) => {
-          const { lead, className } = placement(i, edition.speakers.length);
-          return (
-            <li key={speaker.slug} className={cn(lead ? "col-span-2 md:col-span-6" : "md:col-span-3", className)}>
-              <SpeakerCard speaker={speaker} lead={lead} artistLabel={labels.artistLabel} onOpen={onOpen} />
-            </li>
-          );
-        })}
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-12 pb-16 md:grid-cols-3 md:gap-y-24 md:pb-32">
+        {edition.speakers.map((speaker) => (
+          <li key={speaker.slug} className={SPEAKER_OFFSET}>
+            <SpeakerCard speaker={speaker} artistLabel={labels.artistLabel} onOpen={onOpen} />
+          </li>
+        ))}
       </ul>
 
       {edition.performers.length > 0 ? (
@@ -407,75 +357,6 @@ function EditionSection({
 
 /** "Accompanied by …" reads as part of the sentence after a comma. */
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-
-/**
- * A portrait, the name and the talk (or "Artist"): nothing else. The job title, bio and links
- * are one tap away.
- */
-function SpeakerCard({
-  speaker,
-  lead,
-  artistLabel,
-  onOpen,
-}: {
-  speaker: SpeakerWithTalk;
-  /** The large portrait of its set, with larger type. */
-  lead: boolean;
-  artistLabel: string;
-  onOpen: (slug: string) => void;
-}) {
-  const line = speaker.kind === "artist" ? artistLabel : (speaker.talk?.title ?? speaker.title);
-  return (
-    <Link
-      href={speakerPath(speaker.slug)}
-      prefetch={false}
-      onClick={(event) => {
-        // Modified clicks (new tab, new window) follow the link.
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        onOpen(speaker.slug);
-      }}
-      className="group block w-full text-left"
-      aria-haspopup="dialog"
-    >
-      <div className={cn("relative mb-4 md:mb-6", lead && "-mx-6 md:mx-0")}>
-        {speaker.headshot ? (
-          <PrintedPortrait
-            image={speaker.headshot}
-            scatter={lead ? LEAD_SCATTER : 0}
-            sizes={lead ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
-          />
-        ) : (
-          <div className="aspect-4/5 bg-ink-900" />
-        )}
-        {speaker.talk?.videoUrl ? (
-          <span
-            className={cn(
-              "absolute bottom-3 inline-flex items-center gap-2 rounded-full bg-background/80 p-3 text-small text-foreground",
-              lead ? "left-6 px-4 py-2 md:left-4" : "left-3",
-            )}
-          >
-            <Play aria-hidden className="size-3 fill-current" />
-            <span className={lead ? undefined : "sr-only"}>Watch</span>
-          </span>
-        ) : null}
-      </div>
-      <div data-dot-clear>
-        <h3 className={cn("font-medium text-balance", lead ? "text-title" : "text-heading")}>{speaker.name}</h3>
-        {line ? (
-          <p
-            className={cn(
-              "mt-2 text-pretty text-ink-300 transition-colors duration-fast group-hover:text-foreground",
-              lead ? "max-w-xl text-lead" : "text-small md:text-body",
-            )}
-          >
-            {line}
-          </p>
-        ) : null}
-      </div>
-    </Link>
-  );
-}
 
 function StepButton({
   speaker,

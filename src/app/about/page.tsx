@@ -2,27 +2,43 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SplitReveal } from "@/components/motion/split-reveal";
+import { PhotoHero } from "@/components/site/photo-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { SquareLink } from "@/components/ui/square-link";
 import { getPageCopy, getTeam, type Image as ImageContent } from "@/content";
-import { TEDX_PROGRAM_URL, TED_PROGRAMS_URL, aboutTed, aboutTedx } from "@/content/tedx";
+import {
+  TEDX_PROGRAM_URL,
+  TED_PROGRAMS_URL,
+  aboutTed,
+  aboutTedx,
+} from "@/content/tedx";
 import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("aboutPage");
-  return pageMetadata({ title: copy.title, description: copy.seoDescription, path: "/about" });
+  return pageMetadata({
+    title: copy.title,
+    description: copy.seoDescription,
+    path: "/about",
+  });
 }
 
-const focusOf = (image: ImageContent) => `${(image.focus?.x ?? 0.5) * 100}% ${(image.focus?.y ?? 0.5) * 100}%`;
+const focusOf = (image: ImageContent) =>
+  `${(image.focus?.x ?? 0.5) * 100}% ${(image.focus?.y ?? 0.5) * 100}%`;
 
 /** Gallery columns by photo count, so two or three photos still fill the row. */
-const GALLERY_COLUMNS = ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"];
+const GALLERY_COLUMNS = [
+  "",
+  "",
+  "md:grid-cols-2",
+  "md:grid-cols-3",
+  "md:grid-cols-4",
+];
 
 /**
  * About: who we are and the ways into Flagship and House (Studio → Pages →
- * About), a feature photo, a gallery, the team, then the "About TEDx"
+ * About) over a full-screen photo (`PhotoHero`), a gallery, the team, then the "About TEDx"
  * and "About TED" sections the TEDx licence requires on every event's About
  * page, word for word (`@/content/tedx`).
  *
@@ -31,10 +47,7 @@ const GALLERY_COLUMNS = ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-co
  * team, names and roles only, renders only when Team member documents exist.
  */
 export default async function AboutPage() {
-  const [copy, team] = await Promise.all([
-    getPageCopy("aboutPage"),
-    getTeam(),
-  ]);
+  const [copy, team] = await Promise.all([getPageCopy("aboutPage"), getTeam()]);
 
   const [feature, ...gallery]: ImageContent[] = eventPhotos.about;
   const people = team.filter((member) => member.name);
@@ -42,117 +55,104 @@ export default async function AboutPage() {
   return (
     <>
       <SiteNav />
-      <main id="main" className="px-6 pt-40 pb-32 md:pt-56">
-        <header className="mb-16 max-w-4xl md:mb-24">
-          <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
-            {copy.title}
-          </SplitReveal>
-          <SplitReveal as="p" delay={0.2} onScroll={false} className="mt-8 max-w-3xl text-lead text-ink-300">
-            {copy.body}
-          </SplitReveal>
-          <Reveal delay={0.3} className="mt-10 flex flex-wrap gap-2">
-            <SquareLink href="/flagship" variant="secondary">
-              {copy.flagshipLabel}
-            </SquareLink>
-            <SquareLink href="/house" variant="secondary">
-              {copy.houseLabel}
-            </SquareLink>
-          </Reveal>
-        </header>
+      <main id="main">
+        <PhotoHero title={copy.title} lead={copy.body} image={feature}>
+          <SquareLink href="/flagship">{copy.flagshipLabel}</SquareLink>
+          <SquareLink href="/house" variant="secondary">
+            {copy.houseLabel}
+          </SquareLink>
+        </PhotoHero>
 
-        {feature && (
-          <Reveal className="relative mb-24 aspect-4/3 overflow-hidden bg-ink-900 md:mb-40 md:aspect-21/9">
-            <Image
-              src={feature.src}
-              alt={feature.alt}
-              fill
-              priority
-              sizes="100vw"
-              style={{ objectPosition: focusOf(feature) }}
-              className="object-cover"
-            />
-          </Reveal>
-        )}
-
-        {gallery.length >= 2 && (
-          <Reveal
-            stagger
-            className={`mb-24 grid grid-cols-2 gap-x-6 gap-y-6 md:mb-40 ${GALLERY_COLUMNS[gallery.length]}`}
-          >
-            {gallery.map((image, i) => (
-              <div
-                key={image.src}
-                className={`relative overflow-hidden bg-ink-900 ${i % 2 === 0 ? "aspect-4/5" : "mt-12 aspect-4/5 md:mt-24"}`}
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  sizes="(min-width: 768px) 25vw, 50vw"
-                  style={{ objectPosition: focusOf(image) }}
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </Reveal>
-        )}
-
-        {people.length > 0 && (
-          <section aria-labelledby="about-team" className="mb-24 md:mb-40">
-            <Reveal as="h2" className="max-w-4xl text-title font-medium text-balance">
-              <span id="about-team">{copy.teamHeading}</span>
-            </Reveal>
+        <div className="px-6 pt-24 pb-32 md:pt-40">
+          {gallery.length >= 2 && (
             <Reveal
-              as="ul"
               stagger
-              className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 md:mt-20 lg:grid-cols-4"
+              className={`mb-24 grid grid-cols-2 gap-x-6 gap-y-6 md:mb-40 ${GALLERY_COLUMNS[gallery.length]}`}
             >
-              {people.map((member) => (
-                <li key={member.slug}>
-                  <h3 className="text-heading font-medium">{member.name}</h3>
-                  <p className="mt-1 text-small text-muted">{member.role}</p>
-                </li>
+              {gallery.map((image, i) => (
+                <div
+                  key={image.src}
+                  className={`relative overflow-hidden bg-ink-900 ${i % 2 === 0 ? "aspect-4/5" : "mt-12 aspect-4/5 md:mt-24"}`}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes="(min-width: 768px) 25vw, 50vw"
+                    style={{ objectPosition: focusOf(image) }}
+                    className="object-cover"
+                  />
+                </div>
               ))}
             </Reveal>
-          </section>
-        )}
+          )}
 
-        <div className="flex max-w-5xl flex-col gap-20 md:gap-28">
-          <section
-            aria-labelledby="about-tedx"
-            className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12"
-          >
-            <Reveal as="h2" className="col-span-4 text-title font-medium md:col-span-4">
-              <span id="about-tedx">About TEDx</span>
-            </Reveal>
-            <Reveal className="col-span-4 flex flex-col items-start gap-8 md:col-span-8">
-              <p className="max-w-3xl text-body text-ink-200">{aboutTedx}</p>
-              <SquareLink href={TEDX_PROGRAM_URL} variant="secondary">
-                About the TEDx program
-              </SquareLink>
-            </Reveal>
-          </section>
+          {people.length > 0 && (
+            <section aria-labelledby="about-team" className="mb-24 md:mb-40">
+              <Reveal
+                as="h2"
+                className="max-w-4xl text-title font-medium text-balance"
+              >
+                <span id="about-team">{copy.teamHeading}</span>
+              </Reveal>
+              <Reveal
+                as="ul"
+                stagger
+                className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 md:mt-20 lg:grid-cols-4"
+              >
+                {people.map((member) => (
+                  <li key={member.slug}>
+                    <h3 className="text-heading font-medium">{member.name}</h3>
+                    <p className="mt-1 text-small text-muted">{member.role}</p>
+                  </li>
+                ))}
+              </Reveal>
+            </section>
+          )}
 
-          <section
-            aria-labelledby="about-ted"
-            className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12"
-          >
-            <Reveal as="h2" className="col-span-4 text-title font-medium md:col-span-4">
-              <span id="about-ted">About TED</span>
-            </Reveal>
-            <Reveal className="col-span-4 flex flex-col items-start gap-4 md:col-span-8">
-              {aboutTed.map((paragraph, i) => (
-                <p key={i} className="max-w-3xl text-body text-ink-200">
-                  {paragraph}
-                </p>
-              ))}
-              <div className="mt-4">
-                <SquareLink href={TED_PROGRAMS_URL} variant="secondary">
-                  TED&apos;s programs and initiatives
+          <div className="flex max-w-5xl flex-col gap-20 md:gap-28">
+            <section
+              aria-labelledby="about-tedx"
+              className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12"
+            >
+              <Reveal
+                as="h2"
+                className="col-span-4 text-title font-medium md:col-span-4"
+              >
+                <span id="about-tedx">About TEDx</span>
+              </Reveal>
+              <Reveal className="col-span-4 flex flex-col items-start gap-8 md:col-span-8">
+                <p className="max-w-3xl text-body text-ink-200">{aboutTedx}</p>
+                <SquareLink href={TEDX_PROGRAM_URL} variant="secondary">
+                  About the TEDx program
                 </SquareLink>
-              </div>
-            </Reveal>
-          </section>
+              </Reveal>
+            </section>
+
+            <section
+              aria-labelledby="about-ted"
+              className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12"
+            >
+              <Reveal
+                as="h2"
+                className="col-span-4 text-title font-medium md:col-span-4"
+              >
+                <span id="about-ted">About TED</span>
+              </Reveal>
+              <Reveal className="col-span-4 flex flex-col items-start gap-4 md:col-span-8">
+                {aboutTed.map((paragraph, i) => (
+                  <p key={i} className="max-w-3xl text-body text-ink-200">
+                    {paragraph}
+                  </p>
+                ))}
+                <div className="mt-4">
+                  <SquareLink href={TED_PROGRAMS_URL} variant="secondary">
+                    TED&apos;s programs and initiatives
+                  </SquareLink>
+                </div>
+              </Reveal>
+            </section>
+          </div>
         </div>
       </main>
       <SiteFooter />

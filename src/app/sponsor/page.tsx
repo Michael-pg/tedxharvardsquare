@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SplitReveal } from "@/components/motion/split-reveal";
+import { PhotoHero } from "@/components/site/photo-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { PartnerWall } from "@/components/sponsor/partner-wall";
 import { SquareLink } from "@/components/ui/square-link";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * TEDx licence requires for partner logos, which may not appear on the
  * homepage; logos stay smaller than the event's own (see `PartnerWall`).
  *
- * All on black: the headline and a first ask, a wide photo, the pitch set beside two photos of
+ * All on black: the headline and a first ask over a photo (`PhotoHero`), the pitch set beside two photos of
  * the room, current partners, then the ask.
  */
 /** A photo of the room at a fixed crop, square to the grid. */
@@ -58,28 +58,9 @@ export default async function SponsorPage() {
     <>
       <SiteNav />
       <main id="main">
-        <header className="px-6 pt-40 pb-16 md:pt-56 md:pb-24">
-          <SplitReveal as="h1" by="words" onScroll={false} className="max-w-5xl text-display font-medium text-balance">
-            {page?.headline ?? "Sponsor"}
-          </SplitReveal>
-          <Reveal className="mt-10 md:mt-12">
-            <SquareLink href={copy.ctaUrl}>{copy.heroCtaLabel}</SquareLink>
-          </Reveal>
-        </header>
-
-        {photo && (
-          <Reveal className="relative mx-6 aspect-4/3 overflow-hidden bg-ink-900 md:aspect-21/9">
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              priority
-              sizes="100vw"
-              style={{ objectPosition: `${(photo.focus?.x ?? 0.5) * 100}% ${(photo.focus?.y ?? 0.5) * 100}%` }}
-              className="object-cover grayscale"
-            />
-          </Reveal>
-        )}
+        <PhotoHero title={page?.headline ?? "Sponsor"} image={photo}>
+          <SquareLink href={copy.ctaUrl}>{copy.heroCtaLabel}</SquareLink>
+        </PhotoHero>
 
         {/* The pitch, each paragraph beside a photo of the room. */}
         {lead && (

@@ -21,7 +21,7 @@ import type { Image as ImageContent } from "@/content/types";
  * into the colour photograph, for a portrait that isn't a link.
  *
  * `scatter` knocks the print's bands sideways by up to that many pixels; they
- * fall into line as the portrait scrolls up. For the large portraits only.
+ * fall into line as the portrait scrolls up.
  *
  * Without JS, or under reduced motion, it is simply the photograph: the print
  * is never mounted.

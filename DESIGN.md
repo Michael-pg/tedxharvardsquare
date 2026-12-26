@@ -136,6 +136,9 @@ for the logo only.
   it. Keep a line only if it tells the reader something the page does not
   already say (a date, a place, who, what happens next); never repeat another
   page's words. If a section only holds filler, drop the section.
+- **Count the layers.** A first screen is one title and at most one sentence,
+  then the action. Two sizes of text under a title is one too many (owner,
+  2026-12-26, on Speakers).
 
 ---
 
@@ -168,12 +171,16 @@ for the logo only.
   `expo.out` for arrivals, `power2.inOut` for open/close.
 - Motion should suggest, not shove: entrance travel ≤ 24px.
 - **Dots are home's loudest voice.** Other pages that use the page-wide
-  `DotField` pass `strength` below 1 (Flagship: 0.55, Speakers: 0.7); paper sections cover it.
+  `DotField` pass `strength` below 1 (Flagship: 0.8). Only Home and Flagship run
+  the field; on Speakers the dots are the faces. Behind text it stays faint: it
+  belongs in the gaps between sections.
 - **One scroll-driven set piece per page** (the home hero is the only pinned
   sequence today). Everything else reveals once and stays still.
-- **Dots can bookend a page.** `data-dot-return` brings the field back below
-  a `data-dot-stop` for a closing moment (Flagship's last ask); it fades out
-  above the footer so it never meets the footer glow.
+- **The background can tell the story.** On Flagship each section names a
+  `data-dot-scene` and the one dot field moves between them as you scroll:
+  frays, rests for the speakers, comes apart around the topics, gathers, and is
+  in order at the close. It sets sections apart without lines. Text over it
+  carries `data-dot-clear`. It fades out above the footer's own glow.
 - **Airy over packed.** Flagship tried a packed bento and the owner found it
   stuffed: tiles need open space between them, facts sit in open space, not on a
   surface, and big type never stacks straight under the hero's big type.
@@ -191,7 +198,9 @@ for the logo only.
 | `SiteFooter` | `components/site/site-footer.tsx` | One row: sign-up (early access + Substack) beside four link columns (Programs, Organization, Follow, Policies). Then Cambridge clock / back to top / ©, the TEDx licence line (required wording), and the lockup at 85% width over `FooterGlow` — a 2D-canvas red halftone that rises from the bottom, hints up toward the links, and swells under the pointer. No divider lines. Render on every page after `</main>`. |
 | `GlassButton` | `components/ui/glass-button.tsx` | Only over the WebGL layer. |
 | `Reveal` / `SplitReveal` | `components/motion/` | Default entrances. |
-| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its theme and one line of facts. The lineup runs in sets of three, one large portrait and two small, the large one changing sides; on phones it goes edge to edge and the small two sit side by side. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
+| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its theme and year as one line, with no list of facts. In the dialog: name stacked large, title, year, links as buttons, then talk, summary and bio. Every portrait is the same size, so nobody looks more important (owner, 2026-12-26): two columns on phones, three from `md`, the second set lower. Flagship uses the same `SpeakerCard` on phones. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
+| `PhotoHero` | `components/site/` | First screen of Sponsor and About: a photo to the edges, the statement over its lower half (`text-hero` on phones, `text-display` from `md`: a full sentence at hero size is too much on a desktop), then the button. Use it for any new supporting page. |
+| `FacesInDots` | `components/speakers/` | The newest lineup's faces in red dots, one at a time, equal turns, at the top of Speakers. |
 | `PrintedPortrait` | `components/speakers/` | Speaker portrait that arrives as red halftone and develops into the photo, scrubbed by scroll. Faces are never hidden behind a hover. Not mounted under reduced motion. |
 | `FaqAccordion` | `components/faq/` | Numbered, independent items; an open item's number and question brighten. Closed answers are `inert`. |
 
@@ -202,8 +211,8 @@ Shared patterns:
 - **Never draw numbers in dots.** The owner had the dot-drawn edition numbers
   removed (2026-12-26) and does not want them back. Dots are texture and
   portraits, never lettering.
-- **Pill controls** (link chips): `rounded-full border`, selected state
-  inverts to `bg-foreground text-background`.
+- **Link buttons** under a speaker's name (`SpeakerLinks`): square like
+  `SquareLink`, the first solid, the rest outlined.
 - **Inline links:** `underline decoration-rule underline-offset-4`, decoration
   turns `brand` on hover.
 - **Dialogs:** native `<dialog>`, `ink-900` panel, `border-rule`, close on
