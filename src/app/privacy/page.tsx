@@ -24,7 +24,7 @@ export default async function PrivacyPage() {
     <LegalPage
       page={page}
       title="Privacy Policy"
-      updated="October 15, 2026"
+      updated="December 26, 2026"
       intro={
         <p>
           {site.name} is an independently organized TEDx event run by volunteers in
@@ -43,8 +43,8 @@ export default async function PrivacyPage() {
           </li>
           <li>
             <strong>Email list sign-ups</strong> — your email address, when you subscribe
-            to our newsletter or sign up for early access. Both go to our one email
-            list, which Substack collects and runs for us.
+            to our newsletter. It goes to our one email list, which Substack collects
+            and runs for us.
           </li>
           <li>
             <strong>Tickets and registrations</strong> — the details you give our

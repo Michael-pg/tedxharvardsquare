@@ -523,7 +523,7 @@ export const speaker = defineType({
       group: "lineup",
       type: "string",
       description:
-        "Speakers and artists get a portrait and their own page. Performers are credited in one line under their edition.",
+        "Speakers and artists get a portrait and their own page; artists are labelled Artist and show no talk. Performers are credited in one line under their edition.",
       options: {
         list: [
           { title: "Speaker", value: "speaker" },
@@ -673,9 +673,10 @@ export const talk = defineType({
     }),
     defineField({
       name: "premise",
+      title: "Talk summary",
       type: "text",
-      rows: 2,
-      description: "The one-sentence idea worth spreading.",
+      rows: 5,
+      description: "What the talk is about, shown under its title on the speaker's page and panel. Leave empty to show nothing.",
     }),
     defineField({
       name: "speaker",

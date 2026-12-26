@@ -174,7 +174,7 @@ export function SpeakerArchive({
   }, [openSlug, reducedMotion]);
 
   const videoId = youTubeId(open?.talk?.videoUrl);
-  const role = open?.title ?? (open?.kind === "artist" ? labels.artistLabel : undefined);
+  const role = open?.title;
 
   return (
     <>
@@ -409,7 +409,7 @@ function EditionSection({
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /**
- * A portrait, the name and the talk: nothing else. The job title, bio and links
+ * A portrait, the name and the talk (or "Artist"): nothing else. The job title, bio and links
  * are one tap away.
  */
 function SpeakerCard({
@@ -424,7 +424,7 @@ function SpeakerCard({
   artistLabel: string;
   onOpen: (slug: string) => void;
 }) {
-  const line = speaker.talk?.title ?? speaker.title;
+  const line = speaker.kind === "artist" ? artistLabel : (speaker.talk?.title ?? speaker.title);
   return (
     <Link
       href={speakerPath(speaker.slug)}
@@ -469,7 +469,7 @@ function SpeakerCard({
               lead ? "max-w-xl text-lead" : "text-small md:text-body",
             )}
           >
-            {speaker.kind === "artist" ? `${artistLabel}: ${line}` : line}
+            {line}
           </p>
         ) : null}
       </div>
