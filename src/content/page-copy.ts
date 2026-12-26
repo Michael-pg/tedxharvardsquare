@@ -89,7 +89,7 @@ export const pageCopy = {
   },
   aboutPage: {
     title: "About",
-    body: "TEDxHarvardSquare runs an annual Flagship conference in Cambridge, Massachusetts, and House, our year-round programming between editions. It is independently organized under license from TED.",
+    body: "TEDxHarvardSquare runs an annual Flagship conference in Cambridge, and House, our year-round programming between editions.",
     flagshipLabel: "Explore Flagship",
     houseLabel: "Explore House",
     teamHeading: "The team",
