@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -12,8 +11,8 @@ import { getArchiveSpeaker, getPageCopy, getSiteSettings, getSpeakerArchive } fr
 import { pageMetadata } from "@/lib/metadata";
 import { speakerJsonLd } from "@/lib/structured-data";
 import { youTubeId } from "@/lib/youtube";
-import { SpeakerFacts } from "@/components/speakers/speaker-facts";
-import { objectPosition } from "@/lib/object-position";
+import { SpeakerByline, SpeakerFacts } from "@/components/speakers/speaker-facts";
+import { PrintedPortrait } from "@/components/speakers/printed-portrait";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 
 /** Every archive speaker is built ahead; one added in Studio later renders on first visit. */
@@ -59,6 +58,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
   if (!speaker) notFound();
 
   const videoId = youTubeId(speaker.talk?.videoUrl);
+  const role = speaker.title ?? (speaker.kind === "artist" ? copy.artistLabel : undefined);
   const sameEdition = archive.filter((s) => s.editionYear === speaker.editionYear && s.slug !== speaker.slug);
 
   return (
@@ -77,44 +77,38 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
         <article className="grid gap-12 md:grid-cols-12 md:gap-x-8">
           <div className="md:col-span-5">
             {speaker.headshot ? (
-              <Reveal className="relative aspect-4/5 overflow-hidden bg-ink-900 md:sticky md:top-32">
-                <Image
-                  src={speaker.headshot.src}
-                  alt={speaker.headshot.alt}
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 40vw, 100vw"
-                  style={{ objectPosition: objectPosition(speaker.headshot) }}
-                  className="object-cover"
-                />
-              </Reveal>
+              // The portrait prints in dots and develops as the page scrolls.
+              <PrintedPortrait
+                image={speaker.headshot}
+                sizes="(min-width: 768px) 40vw, 100vw"
+                scatter={20}
+                color
+                priority
+                className="-mx-6 md:sticky md:top-32 md:mx-0"
+              />
             ) : null}
           </div>
 
           <div className="md:col-span-6 md:col-start-7">
-            {speaker.editionYear ? (
-              <Reveal as="p" className="mb-6 text-label text-muted uppercase">
-                {[`TEDxHarvardSquare ${speaker.editionYear}`, speaker.kind === "artist" && copy.artistLabel]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </Reveal>
-            ) : null}
             <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
               {speaker.name}
             </SplitReveal>
-            {speaker.title ? (
-              <Reveal as="p" delay={0.1} className="mt-4 text-label text-muted uppercase">
-                {speaker.title}
+            {role ? (
+              <Reveal as="p" delay={0.1} className="mt-4 text-lead text-pretty text-ink-300">
+                {role}
               </Reveal>
             ) : null}
+            <SpeakerByline speaker={speaker} year={speaker.editionYear} labels={copy} />
 
             {speaker.talk ? (
-              <Reveal as="h2" delay={0.15} className="mt-12 text-title font-medium text-balance">
+              <Reveal as="h2" delay={0.15} className="mt-12 border-t border-rule pt-10 text-title font-medium text-balance">
                 {speaker.talk.title}
+                {speaker.talk.workingTitle ? (
+                  <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
+                    {copy.workingTitleLabel}
+                  </span>
+                ) : null}
               </Reveal>
-            ) : null}
-            {speaker.talk?.workingTitle ? (
-              <p className="mt-2 text-small text-muted">{copy.workingTitleLabel}</p>
             ) : null}
             {speaker.talk?.premise ? (
               <Reveal as="p" delay={0.2} className="mt-4 text-lead text-ink-300">

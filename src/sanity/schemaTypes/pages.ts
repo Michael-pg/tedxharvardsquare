@@ -21,7 +21,7 @@ export const copyField = (
   name: string,
   title: string,
   description: string,
-  { rows, fieldset, group }: { rows?: number; fieldset?: string; group?: string } = {},
+  { rows, fieldset, group, hidden }: { rows?: number; fieldset?: string; group?: string; hidden?: boolean } = {},
 ): FieldDefinition =>
   defineField({
     name,
@@ -29,6 +29,7 @@ export const copyField = (
     description,
     fieldset,
     group,
+    hidden,
     ...(rows ? { type: "text", rows } : { type: "string" }),
   });
 
@@ -185,7 +186,7 @@ export const housePage = defineType({
   description: `The House page's own words. The events are under House in the sidebar. ${EMPTY_FALLS_BACK}`,
   fieldsets: [
     section("header", "Header"),
-    section("about", "What House is", "A short passage. The photographs on this page come from past event photos already in Studio, not from this document."),
+    section("about", "What House is", "A short passage. The photographs on this page come from past House events; until there are some, from the last Flagship."),
     section("upcoming", "Upcoming"),
     section("past", "Past"),
     section("follow", "Follow", "The closing ask. The buttons open the Luma calendar and newsletter links (Site settings → Contact & social)."),
@@ -236,7 +237,8 @@ export const speakersPage = defineType({
     copyField("artistLabel", "Artist label", "Marks people whose kind is Artist.", { fieldset: "details" }),
     copyField("workingTitleLabel", "Working title label", "Beside a talk title marked as a working title.", { fieldset: "details" }),
     copyField("pronunciationLabel", "Pronunciation label", "", { fieldset: "details" }),
-    copyField("pronounsLabel", "Pronouns label", "", { fieldset: "details" }),
+    // Pronouns read on their own since the details became one line.
+    copyField("pronounsLabel", "Pronouns label", "", { fieldset: "details", hidden: true }),
     copyField("basedInLabel", "Based in label", "", { fieldset: "details" }),
     copyField("funFactLabel", "Fun fact label", "", { fieldset: "details" }),
     copyField("photoCreditLabel", "Photo credit label", "Before the photographer's name.", { fieldset: "details" }),
@@ -289,7 +291,7 @@ export const sponsorPage = defineType({
       fieldset: "pitch",
       of: [defineArrayMember({ type: "accessibleImage" })],
       description:
-        "Two photos set beside the pitch paragraphs, in colour: the first upright beside the opening paragraph, the second wide beside the rest. The audience and the room work best. Until filled, two of the home page's photos stand in.",
+        "Two photos set beside the pitch paragraphs, in colour: the first upright beside the opening paragraph, the second wide beside the rest. The audience and the room work best. Until filled, two photos from the February 2026 Flagship stand in.",
       validation: (r) => r.max(2),
     }),
     copyField("partnersHeading", "Heading", "Shown once a partner has a logo.", { fieldset: "partners" }),

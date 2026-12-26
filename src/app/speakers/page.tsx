@@ -18,9 +18,9 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZon
 
 /**
  * The speaker archive: every edition on one page, newest first. The page-wide
- * dot field, faded back as on Flagship, lives only in the opening: it draws
- * the next edition's number in dots, then stops above the archive so the
- * portraits' own halftone is the only red in the lineups.
+ * dot field, faded back a little from home's, runs the whole way down: it
+ * draws each edition's number in dots as it scrolls in, keeps clear of the
+ * portraits and their captions, and hands over to the footer's glow.
  */
 export default async function SpeakersPage() {
   const [editions, speakers, everyone, copy] = await Promise.all([
@@ -57,7 +57,7 @@ export default async function SpeakersPage() {
   return (
     <>
       <SiteNav />
-      <DotField strength={0.55} />
+      <DotField strength={0.7} />
       <main id="main" className="relative px-6 pt-40 pb-32 md:pt-56">
         <header data-dot-clear className="mb-20 max-w-4xl md:mb-28">
           <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
@@ -103,10 +103,7 @@ export default async function SpeakersPage() {
         ) : null}
 
         {archive.length > 0 ? (
-          // The dot field fades out above the archive and stays out of it.
-          <div data-dot-stop className="relative bg-background">
-            <SpeakerArchive editions={archive} alsoOnStageHeading={copy.alsoOnStageHeading} labels={copy} />
-          </div>
+          <SpeakerArchive editions={archive} alsoOnStageHeading={copy.alsoOnStageHeading} labels={copy} />
         ) : (
           <p className="text-body text-muted">{copy.emptyArchive}</p>
         )}

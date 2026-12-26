@@ -8,12 +8,12 @@ import { HouseEvents } from "@/components/house/house-events";
 import { HouseField } from "@/components/house/house-field";
 import { SquareLink } from "@/components/ui/square-link";
 import {
-  getHomePage,
   getHouseCalendar,
   getPageCopy,
   getSiteSettings,
   type Image as ImageContent,
 } from "@/content";
+import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,27 +43,26 @@ const Photo = ({ image, className, sizes }: { image: ImageContent; className: st
  * The hero carries House's own pixel field (many small gatherings, where
  * Flagship's is one mass), then a photograph, what House is, the calendar, and
  * the follow ask. Photos are existing event photography: past House events first,
- * then the home page's audience frames. With none at all, those sections are simply absent.
+ * then frames from the last Flagship used only here (`event-photos.ts`).
  */
 export default async function HousePage() {
-  const [site, { upcoming, past }, copy, home] = await Promise.all([
+  const [site, { upcoming, past }, copy] = await Promise.all([
     getSiteSettings(),
     getHouseCalendar(),
     getPageCopy("housePage"),
-    getHomePage(),
   ]);
 
-  // House event photography first, then the home page's
-  // audience and room frames; never repeating a photo.
-  const eventPhotos = [...past, ...upcoming].flatMap((event) => [event.coverImage, ...event.gallery]);
+  // House event photography first, then frames from the last Flagship that
+  // appear nowhere else on the site; never repeating a photo.
+  const housePhotos = [...past, ...upcoming].flatMap((event) => [event.coverImage, ...event.gallery]);
   const seen = new Set<string>();
   const unused = (image: ImageContent | undefined): image is ImageContent => {
     if (!image?.src || seen.has(image.src)) return false;
     seen.add(image.src);
     return true;
   };
-  const feature = [...eventPhotos, home.heroImages[5], ...home.heroImages].find(unused);
-  const gallery = [...eventPhotos, home.heroImages[0], ...home.heroImages].filter(unused).slice(0, 3);
+  const feature = [...housePhotos, ...eventPhotos.house].find(unused);
+  const gallery = [...housePhotos, ...eventPhotos.house].filter(unused).slice(0, 3);
 
   const follow = [
     site.lumaUrl && { label: upcoming.length > 0 ? copy.calendarLabel : copy.followLabel, href: site.lumaUrl },

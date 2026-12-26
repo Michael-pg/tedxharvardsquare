@@ -7,43 +7,45 @@ export type SpeakerLabels = Pick<
   | "artistLabel"
   | "workingTitleLabel"
   | "pronunciationLabel"
-  | "pronounsLabel"
   | "basedInLabel"
   | "funFactLabel"
   | "photoCreditLabel"
 >;
 
+/** The space before the dot never breaks, so no line starts with one. */
+export const DOT = "\u00a0· ";
+
 /**
- * The small facts under a bio: the employer's disclaimer, how to say the name,
- * pronouns, home city, a fun fact, the photographer. Each shows only when it
- * is filled in Studio, so past speakers render nothing here.
+ * The event, how to say the name, the pronouns and the home city, as one line under the
+ * name rather than a table. Each part shows only when it is filled in Studio.
+ */
+export function SpeakerByline({ speaker, year, labels }: { speaker: Speaker; year?: number; labels: SpeakerLabels }) {
+  const parts = [
+    year && `TEDxHarvardSquare ${year}`,
+    speaker.pronunciation && `${labels.pronunciationLabel}: ${speaker.pronunciation}`,
+    speaker.pronouns,
+    speaker.basedIn && `${labels.basedInLabel} ${speaker.basedIn}`,
+  ].filter(Boolean);
+  return parts.length > 0 ? <p className="mt-3 text-small text-pretty text-muted">{parts.join(DOT)}</p> : null;
+}
+
+/**
+ * What follows a bio: the fun fact as a line of its own, then the small print
+ * (the employer's disclaimer and the photographer). Each shows only when it is
+ * filled in Studio.
  */
 export function SpeakerFacts({ speaker, labels }: { speaker: Speaker; labels: SpeakerLabels }) {
-  const facts = [
-    { label: labels.pronunciationLabel, value: speaker.pronunciation },
-    { label: labels.pronounsLabel, value: speaker.pronouns },
-    { label: labels.basedInLabel, value: speaker.basedIn },
-    { label: labels.funFactLabel, value: speaker.funFact },
-  ].filter((fact) => fact.value);
-
+  const credit = speaker.photoCredit && `${labels.photoCreditLabel} ${speaker.photoCredit}`;
   return (
     <>
-      {speaker.disclaimer ? (
-        <p className="mt-6 max-w-2xl text-small text-muted">{speaker.disclaimer}</p>
+      {speaker.funFact ? (
+        <p className="mt-10 max-w-2xl border-t border-rule pt-6 text-lead text-pretty text-ink-200">
+          <span className="font-medium text-foreground">{`${labels.funFactLabel}: `}</span>
+          {speaker.funFact}
+        </p>
       ) : null}
-      {facts.length > 0 ? (
-        <dl className="mt-10 max-w-2xl border-t border-rule">
-          {facts.map((fact) => (
-            <div key={fact.label} className="grid grid-cols-3 gap-x-6 border-b border-rule py-3 text-small">
-              <dt className="text-muted">{fact.label}</dt>
-              <dd className="col-span-2 text-ink-200">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {speaker.photoCredit ? (
-        <p className="mt-4 text-small text-muted">{`${labels.photoCreditLabel} ${speaker.photoCredit}`}</p>
-      ) : null}
+      {speaker.disclaimer ? <p className="mt-6 max-w-2xl text-small text-muted">{speaker.disclaimer}</p> : null}
+      {credit ? <p className="mt-6 text-small text-muted">{credit}</p> : null}
     </>
   );
 }

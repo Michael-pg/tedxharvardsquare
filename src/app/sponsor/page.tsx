@@ -6,7 +6,8 @@ import { SplitReveal } from "@/components/motion/split-reveal";
 import { Reveal } from "@/components/motion/reveal";
 import { PartnerWall } from "@/components/sponsor/partner-wall";
 import { SquareLink } from "@/components/ui/square-link";
-import { getHomePage, getMenuImages, getPageCopy, getPartners, getSiteSettings, getSponsorPage, type Image as ImageContent } from "@/content";
+import { getMenuImages, getPageCopy, getPartners, getSiteSettings, getSponsorPage, type Image as ImageContent } from "@/content";
+import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,20 +38,19 @@ const Photo = ({ image, ratio, sizes }: { image: ImageContent; ratio: string; si
 );
 
 export default async function SponsorPage() {
-  const [site, page, copy, partners, menuImages, home] = await Promise.all([
+  const [site, page, copy, partners, menuImages] = await Promise.all([
     getSiteSettings(),
     getSponsorPage(),
     getPageCopy("sponsorPage"),
     getPartners(),
     getMenuImages(),
-    getHomePage(),
   ]);
   const logoPartners = partners.filter((partner) => partner.logoOnDark ?? partner.logo);
   const photo = page?.photo ?? menuImages.sponsor;
   const [lead, ...rest] = page?.body ?? [];
-  // Until Studio has pitch photos, the home hero's audience and raised-hands
-  // frames stand in: the room a partner is reaching.
-  const pitchPhotos = (page?.photos.length ? page.photos : [home.heroImages[5], home.heroImages[0]])
+  // Until Studio has pitch photos, two from the last Flagship stand in: the
+  // room a partner is reaching.
+  const pitchPhotos = (page?.photos.length ? page.photos : eventPhotos.sponsor)
     .filter((image): image is ImageContent => Boolean(image?.src) && image?.src !== photo?.src)
     .slice(0, 2);
   const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent(`Sponsoring ${site.name}`)}`;

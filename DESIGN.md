@@ -104,7 +104,7 @@ for the logo only.
 | `text-lead` | 18 → 22px | Intros, talk titles in detail views. |
 | `text-body` | 16px | Body copy. |
 | `text-small` | 14px | Captions, secondary actions. |
-| `text-label` | 12px, +0.12em, uppercase | Metadata (job titles, small labels). |
+| `text-label` | 12px, +0.12em, uppercase | Legal pages' date line only. Never job titles or labels around a name. |
 
 - Weights: `font-medium` for headings, regular for everything else. No bold
   body copy, no italics except in quoted titles.
@@ -130,6 +130,8 @@ for the logo only.
 ## 6. Imagery
 
 - **Real event photography only.** Stage photos lead; audience photos support.
+- **Never the same photo twice.** Pages without their own photos in Studio draw
+  from `src/content/event-photos.ts`; each frame there is used once.
 - **Speaker portraits:** 4:5, `object-cover`, **greyscale → colour** on
   hover/focus. Consistent crop, face in the upper third.
 - **Hero sequence:** exactly **six landscape** photos (the scroll timing and
@@ -154,7 +156,7 @@ for the logo only.
   `expo.out` for arrivals, `power2.inOut` for open/close.
 - Motion should suggest, not shove: entrance travel ≤ 24px.
 - **Dots are home's loudest voice.** Other pages that use the page-wide
-  `DotField` pass `strength` below 1 (Flagship: 0.55); paper sections cover it.
+  `DotField` pass `strength` below 1 (Flagship: 0.55, Speakers: 0.7); paper sections cover it.
 - **One scroll-driven set piece per page** (the home hero is the only pinned
   sequence today). Everything else reveals once and stays still.
 - **Dots can bookend a page.** `data-dot-return` brings the field back below
@@ -177,16 +179,15 @@ for the logo only.
 | `SiteFooter` | `components/site/site-footer.tsx` | One row: sign-up (early access + Substack) beside four link columns (Programs, Organization, Follow, Policies). Then Cambridge clock / back to top / ©, the TEDx licence line (required wording), and the lockup at 85% width over `FooterGlow` — a 2D-canvas red halftone that rises from the bottom, hints up toward the links, and swells under the pointer. No divider lines. Render on every page after `</main>`. |
 | `GlassButton` | `components/ui/glass-button.tsx` | Only over the WebGL layer. |
 | `Reveal` / `SplitReveal` | `components/motion/` | Default entrances. |
-| `SpeakerArchive` | `components/speakers/` | Every edition on one page: numbered sections with the edition's facts sticky beside the lineup, performers credited under it. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
+| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its number, drawn by the dot field, with the theme and one line of facts. The lineup runs in sets of three, one large portrait and two small, the large one changing sides; on phones it goes edge to edge and the small two sit side by side. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
 | `PrintedPortrait` | `components/speakers/` | Speaker portrait that arrives as red halftone and develops into the photo, scrubbed by scroll. Faces are never hidden behind a hover. Not mounted under reduced motion. |
 | `FaqAccordion` | `components/faq/` | Numbered, independent items; an open item's number and question brighten. Closed answers are `inert`. |
 
 Shared patterns:
 
 - **Numbered sections** (editions, questions): a two-digit number (`01`, `02`)
-  in place of tabs or pills. The archive's edition numbers are `text-statement`;
-  the next edition's number is drawn by the dot field (`data-dot-glyph`,
-  `text-numeral`).
+  in place of tabs or pills. On `/speakers` the dot field draws every edition's number
+  (`data-dot-glyph`, `text-numeral`).
 - **Pill controls** (link chips): `rounded-full border`, selected state
   inverts to `bg-foreground text-background`.
 - **Inline links:** `underline decoration-rule underline-offset-4`, decoration
