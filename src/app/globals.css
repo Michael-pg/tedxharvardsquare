@@ -52,12 +52,6 @@
   --text-statement--line-height: 0.95;
   --text-statement--letter-spacing: -0.045em;
 
-  /* Home: the edition number the dot field draws. Never rendered as visible
-     text — the field reads this size to lay out the dots. */
-  --text-numeral: clamp(14rem, 34vw, 38rem);
-  --text-numeral--line-height: 0.8;
-  --text-numeral--letter-spacing: -0.06em;
-
   --text-display: clamp(2.25rem, 6vw, 4.5rem);
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.03em;

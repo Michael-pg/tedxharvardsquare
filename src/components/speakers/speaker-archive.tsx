@@ -11,7 +11,8 @@ import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { SpeakerWithTalk } from "@/content/types";
 import { objectPosition } from "@/lib/object-position";
-import { SpeakerFacts, type SpeakerLabels } from "./speaker-facts";
+import { cn } from "@/lib/utils";
+import { DOT, SpeakerByline, SpeakerFacts, type SpeakerLabels } from "./speaker-facts";
 import { PrintedPortrait } from "./printed-portrait";
 
 export type ArchiveEdition = {
@@ -29,13 +30,11 @@ export type ArchiveEdition = {
 
 const ARCHIVE_PATH = "/speakers";
 const speakerPath = (slug: string) => `${ARCHIVE_PATH}/${slug}`;
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The speaker archive: every edition on one page, newest first. Each edition
- * is a numbered section whose facts stay pinned beside its lineup while the
- * lineup scrolls past; portraits arrive as red halftone prints and develop
- * into photographs (`PrintedPortrait`).
+ * opens on its theme, and its lineup runs down the page as large and small portraits, which arrive as red halftone prints
+ * and develop into photographs (`PrintedPortrait`).
  *
  * Each speaker is a real link to their own page (`/speakers/[slug]`), which is
  * what crawlers, new tabs and shared links get. A plain click opens the dialog
@@ -68,7 +67,6 @@ export function SpeakerArchive({
   const open = index >= 0 ? all[index] : null;
   const prev = index > 0 ? all[index - 1] : null;
   const next = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
-  const openEdition = open ? editions.find((e) => e.speakers.includes(open)) : undefined;
 
   const openSpeaker = useCallback(
     (slug: string, { push }: { push: boolean }) => {
@@ -176,6 +174,7 @@ export function SpeakerArchive({
   }, [openSlug, reducedMotion]);
 
   const videoId = youTubeId(open?.talk?.videoUrl);
+  const role = open?.title ?? (open?.kind === "artist" ? labels.artistLabel : undefined);
 
   return (
     <>
@@ -239,9 +238,9 @@ export function SpeakerArchive({
 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {/* The only thing that scrolls; it never hands the scroll on to the page. */}
-              <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-20 pb-12 md:px-12 md:pt-12">
+              <div ref={column} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-12 md:px-12 md:pt-12">
                 {open.headshot ? (
-                  <div className="relative mb-10 aspect-4/5 overflow-hidden bg-ink-800 md:hidden">
+                  <div className="relative -mx-6 mb-8 aspect-4/5 overflow-hidden bg-ink-800 md:hidden">
                     <Image
                       key={open.slug}
                       src={open.headshot.src}
@@ -254,26 +253,22 @@ export function SpeakerArchive({
                   </div>
                 ) : null}
 
-                <h2 id="speaker-dialog-name" className="pr-12 text-title font-medium text-balance">
+                <h2 id="speaker-dialog-name" className="text-display text-balance md:pr-12 md:text-title font-medium text-balance">
                   {open.name}
                 </h2>
-                {open.title ? (
-                  <p className="mt-3 text-label text-muted uppercase">{open.title}</p>
-                ) : null}
-                {openEdition ? (
-                  <p className="mt-2 text-small text-muted">
-                    {[`Edition ${openEdition.number}, ${openEdition.year}`, open.kind === "artist" && labels.artistLabel]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                ) : null}
+                {role ? <p className="mt-3 text-lead text-pretty text-ink-300">{role}</p> : null}
+                <SpeakerByline speaker={open} year={open.editionYear} labels={labels} />
                 {open.talk ? (
-                  <p className="mt-8 text-lead font-medium text-balance">{open.talk.title}</p>
+                  <h3 className="mt-10 border-t border-rule pt-8 text-title font-medium text-balance">
+                    {open.talk.title}
+                    {open.talk.workingTitle ? (
+                      <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
+                        {labels.workingTitleLabel}
+                      </span>
+                    ) : null}
+                  </h3>
                 ) : null}
-                {open.talk?.workingTitle ? (
-                  <p className="mt-2 text-small text-muted">{labels.workingTitleLabel}</p>
-                ) : null}
-                {open.talk?.premise ? <p className="mt-4 text-body text-ink-300">{open.talk.premise}</p> : null}
+                {open.talk?.premise ? <p className="mt-4 text-lead text-ink-300">{open.talk.premise}</p> : null}
 
                 {videoId ? (
                   <YouTubeEmbed
@@ -324,7 +319,29 @@ export function SpeakerArchive({
   );
 }
 
-/** One edition: its number and facts pinned on the left, the lineup on the right. */
+/** Bands knocked out of line in the large portraits' print, in px. */
+const LEAD_SCATTER = 20;
+
+/**
+ * Where each speaker sits: sets of three, one large portrait and two small,
+ * the large one changing sides from set to set. On phones the large one runs
+ * to the screen's edges and the small two sit side by side, the second lower.
+ */
+const placement = (index: number, count: number) => {
+  const set = Math.floor(index / 3);
+  const slot = index % 3;
+  const leadLast = set % 2 === 1;
+  // A single speaker left over always gets the large portrait.
+  const alone = index === count - 1 && slot === 0;
+  const lead = alone || slot === (leadLast ? 2 : 0);
+  if (lead) return { lead, className: alone && leadLast ? "md:col-start-7" : "" };
+  const second = slot === (leadLast ? 1 : 2);
+  return { lead, className: second ? "mt-16 md:mt-64" : "md:mt-24" };
+};
+
+/**
+ * One edition: its theme, one line of facts, then the lineup.
+ */
 function EditionSection({
   edition,
   alsoOnStageHeading,
@@ -339,50 +356,51 @@ function EditionSection({
   const talks = edition.speakers.filter((s) => s.kind === "speaker" && s.talk).length;
   const titleId = `edition-${edition.number}`;
   return (
-    <section
-      aria-labelledby={titleId}
-      className="grid grid-cols-4 gap-x-6 gap-y-12 border-t border-rule py-16 md:grid-cols-12 md:py-24"
-    >
-      <Reveal className="col-span-4 md:col-span-3">
-        <div className="flex flex-col gap-6 md:sticky md:top-32">
-          <h2 id={titleId} className="flex scroll-mt-32 flex-col gap-2">
-            <span aria-hidden className="text-statement font-medium tabular-nums">
-              {pad(edition.number)}
-            </span>
-            <span className="text-heading font-medium">{`Edition ${edition.number}`}</span>
+    <section aria-labelledby={titleId} className="pb-32 md:pb-56">
+      <Reveal className="mb-12 max-w-5xl md:mb-24">
+        <header data-dot-clear>
+          <h2 id={titleId} className="scroll-mt-32 text-statement font-medium text-balance">
+            {edition.theme ?? `Edition ${edition.number}`}
           </h2>
-          <div className="flex flex-col gap-1">
-            {edition.theme ? <p className="mb-2 text-heading font-medium text-balance">{edition.theme}</p> : null}
-            <p className="text-body text-ink-200">{edition.when}</p>
-            {edition.venue ? <p className="text-body text-muted">{edition.venue}</p> : null}
-            {talks > 0 ? <p className="text-body text-muted">{`${talks} talks`}</p> : null}
-          </div>
-        </div>
+          <p className="mt-4 text-lead text-pretty text-ink-300 md:mt-6">
+            {[
+              edition.theme && `Edition ${edition.number}`,
+              edition.when,
+              edition.venue,
+              talks > 0 && `${talks} talks`,
+            ]
+              .filter(Boolean)
+              .join(DOT)}
+          </p>
+        </header>
       </Reveal>
 
-      <div className="col-span-4 md:col-span-9">
-        <ul className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {edition.speakers.map((speaker) => (
-            <li key={speaker.slug}>
-              <SpeakerCard speaker={speaker} artistLabel={labels.artistLabel} onOpen={onOpen} />
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-16 md:grid-cols-12 md:gap-y-32">
+        {edition.speakers.map((speaker, i) => {
+          const { lead, className } = placement(i, edition.speakers.length);
+          return (
+            <li key={speaker.slug} className={cn(lead ? "col-span-2 md:col-span-6" : "md:col-span-3", className)}>
+              <SpeakerCard speaker={speaker} lead={lead} artistLabel={labels.artistLabel} onOpen={onOpen} />
             </li>
-          ))}
-        </ul>
+          );
+        })}
+      </ul>
 
-        {edition.performers.length > 0 ? (
-          <Reveal className="mt-16 border-t border-rule pt-6">
-            <h3 className="mb-4 text-label text-muted uppercase">{alsoOnStageHeading}</h3>
-            <ul className="flex flex-col gap-3">
+      {edition.performers.length > 0 ? (
+        <Reveal className="mt-20 md:mt-32">
+          <div data-dot-clear className="grid grid-cols-4 gap-x-6 gap-y-6 md:grid-cols-12">
+            <h3 className="col-span-4 text-title font-medium">{alsoOnStageHeading}</h3>
+            <ul className="col-span-4 flex flex-col gap-3 md:col-span-7 md:col-start-6">
               {edition.performers.map((performer) => (
-                <li key={performer.name} className="text-body">
+                <li key={performer.name} className="text-lead">
                   <span className="font-medium">{performer.name}</span>
-                  {performer.credit ? <span className="text-muted">{`, ${lowerFirst(performer.credit)}`}</span> : null}
+                  {performer.credit ? <span className="text-ink-300">{`, ${lowerFirst(performer.credit)}`}</span> : null}
                 </li>
               ))}
             </ul>
-          </Reveal>
-        ) : null}
-      </div>
+          </div>
+        </Reveal>
+      ) : null}
     </section>
   );
 }
@@ -390,15 +408,23 @@ function EditionSection({
 /** "Accompanied by …" reads as part of the sentence after a comma. */
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
+/**
+ * A portrait, the name and the talk: nothing else. The job title, bio and links
+ * are one tap away.
+ */
 function SpeakerCard({
   speaker,
+  lead,
   artistLabel,
   onOpen,
 }: {
   speaker: SpeakerWithTalk;
+  /** The large portrait of its set, with larger type. */
+  lead: boolean;
   artistLabel: string;
   onOpen: (slug: string) => void;
 }) {
+  const line = speaker.talk?.title ?? speaker.title;
   return (
     <Link
       href={speakerPath(speaker.slug)}
@@ -412,30 +438,41 @@ function SpeakerCard({
       className="group block w-full text-left"
       aria-haspopup="dialog"
     >
-      <div className="relative mb-6">
+      <div className={cn("relative mb-4 md:mb-6", lead && "-mx-6 md:mx-0")}>
         {speaker.headshot ? (
           <PrintedPortrait
             image={speaker.headshot}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 40vw, 100vw"
+            scatter={lead ? LEAD_SCATTER : 0}
+            sizes={lead ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
           />
         ) : (
           <div className="aspect-4/5 bg-ink-900" />
         )}
         {speaker.talk?.videoUrl ? (
-          <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-background/80 px-3 py-1.5 text-label text-foreground uppercase backdrop-blur-md">
+          <span
+            className={cn(
+              "absolute bottom-3 inline-flex items-center gap-2 rounded-full bg-background/80 p-3 text-small text-foreground",
+              lead ? "left-6 px-4 py-2 md:left-4" : "left-3",
+            )}
+          >
             <Play aria-hidden className="size-3 fill-current" />
-            Watch
+            <span className={lead ? undefined : "sr-only"}>Watch</span>
           </span>
         ) : null}
       </div>
-      <h3 className="text-heading font-medium">{speaker.name}</h3>
-      {speaker.kind === "artist" ? <p className="mt-1 text-small text-muted">{artistLabel}</p> : null}
-      {speaker.title ? <p className="mt-2 text-label text-muted uppercase">{speaker.title}</p> : null}
-      {speaker.talk ? (
-        <p className="mt-4 text-body text-ink-300 transition-colors duration-fast group-hover:text-foreground">
-          {speaker.talk.title}
-        </p>
-      ) : null}
+      <div data-dot-clear>
+        <h3 className={cn("font-medium text-balance", lead ? "text-title" : "text-heading")}>{speaker.name}</h3>
+        {line ? (
+          <p
+            className={cn(
+              "mt-2 text-pretty text-ink-300 transition-colors duration-fast group-hover:text-foreground",
+              lead ? "max-w-xl text-lead" : "text-small md:text-body",
+            )}
+          >
+            {speaker.kind === "artist" ? `${artistLabel}: ${line}` : line}
+          </p>
+        ) : null}
+      </div>
     </Link>
   );
 }

@@ -17,7 +17,11 @@ import type { Image as ImageContent } from "@/content/types";
  * is ever hidden behind a hover. Scrolling back up re-prints it.
  *
  * Hover (or keyboard focus on the surrounding link, via `group`) brings the
- * colour back, as everywhere else portraits appear.
+ * colour back, as everywhere else portraits appear. `color` develops straight
+ * into the colour photograph, for a portrait that isn't a link.
+ *
+ * `scatter` knocks the print's bands sideways by up to that many pixels; they
+ * fall into line as the portrait scrolls up. For the large portraits only.
  *
  * Without JS, or under reduced motion, it is simply the photograph: the print
  * is never mounted.
@@ -26,10 +30,16 @@ export function PrintedPortrait({
   image,
   sizes,
   className,
+  scatter = 0,
+  color = false,
+  priority = false,
 }: {
   image: ImageContent;
   sizes: string;
   className?: string;
+  scatter?: number;
+  color?: boolean;
+  priority?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
@@ -46,10 +56,10 @@ export function PrintedPortrait({
         .timeline({
           // The print is held a little back: one red moment per viewport, and
           // a white studio backdrop prints as a solid block of red.
-          scrollTrigger: { trigger: root.current, start: "top 90%", end: "center 55%", scrub: 0.6 },
+          scrollTrigger: { trigger: root.current, start: "top 95%", end: "center 50%", scrub: 0.6 },
         })
-        .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.7 }, 0.3)
-        .fromTo(print, { autoAlpha: 0.8 }, { autoAlpha: 0, ease: "none", duration: 0.5 }, 0.5);
+        .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.6 }, 0.4)
+        .fromTo(print, { autoAlpha: 0.9 }, { autoAlpha: 0, ease: "none", duration: 0.4 }, 0.6);
     },
     { scope: root, dependencies: [reducedMotion] },
   );
@@ -64,6 +74,7 @@ export function PrintedPortrait({
             focus={focus}
             cell={8}
             blur={0.6}
+            scatter={scatter}
             pointer={false}
             className="w-full"
           />
@@ -76,11 +87,13 @@ export function PrintedPortrait({
           src={image.src}
           alt={image.alt}
           fill
+          priority={priority}
           sizes={sizes}
           style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
           className={cn(
-            "object-cover grayscale transition duration-slow ease-out-quart",
-            "group-hover:scale-103 group-hover:grayscale-0 group-focus-visible:grayscale-0",
+            "object-cover",
+            !color &&
+              "grayscale transition duration-slow ease-out-quart group-hover:scale-103 group-hover:grayscale-0 group-focus-visible:grayscale-0",
           )}
         />
       </div>

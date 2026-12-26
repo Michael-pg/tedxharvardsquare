@@ -5,8 +5,9 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { Reveal } from "@/components/motion/reveal";
 import { SquareLink } from "@/components/ui/square-link";
-import { getHomePage, getPageCopy, getTeam, type Image as ImageContent } from "@/content";
+import { getPageCopy, getTeam, type Image as ImageContent } from "@/content";
 import { TEDX_PROGRAM_URL, TED_PROGRAMS_URL, aboutTed, aboutTedx } from "@/content/tedx";
+import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,21 +26,17 @@ const GALLERY_COLUMNS = ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-co
  * and "About TED" sections the TEDx licence requires on every event's About
  * page, word for word (`@/content/tedx`).
  *
- * The photos are the home page's event photography (Studio → Pages → Home). The
+ * The photos are from the last Flagship and appear only here
+ * (`@/content/event-photos`). The
  * team, names and roles only, renders only when Team member documents exist.
  */
 export default async function AboutPage() {
-  const [copy, home, team] = await Promise.all([
+  const [copy, team] = await Promise.all([
     getPageCopy("aboutPage"),
-    getHomePage(),
     getTeam(),
   ]);
 
-  const photos = home.heroImages.filter((image) => Boolean(image?.src));
-  const feature = photos[5] ?? photos[0];
-  const gallery = [photos[0], photos[2], photos[3], photos[1]]
-    .filter((image): image is ImageContent => Boolean(image?.src) && image.src !== feature?.src)
-    .slice(0, 4);
+  const [feature, ...gallery]: ImageContent[] = eventPhotos.about;
   const people = team.filter((member) => member.name);
 
   return (

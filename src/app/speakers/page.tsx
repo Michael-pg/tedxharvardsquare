@@ -18,9 +18,8 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZon
 
 /**
  * The speaker archive: every edition on one page, newest first. The page-wide
- * dot field, faded back as on Flagship, lives only in the opening: it draws
- * the next edition's number in dots, then stops above the archive so the
- * portraits' own halftone is the only red in the lineups.
+ * dot field, faded back a little from home's, runs the whole way down: it
+ * keeps clear of the portraits and their captions, and hands over to the footer's glow.
  */
 export default async function SpeakersPage() {
   const [editions, speakers, everyone, copy] = await Promise.all([
@@ -57,7 +56,7 @@ export default async function SpeakersPage() {
   return (
     <>
       <SiteNav />
-      <DotField strength={0.55} />
+      <DotField strength={0.7} />
       <main id="main" className="relative px-6 pt-40 pb-32 md:pt-56">
         <header data-dot-clear className="mb-20 max-w-4xl md:mb-28">
           <SplitReveal as="h1" by="chars" onScroll={false} className="text-display font-medium">
@@ -73,15 +72,7 @@ export default async function SpeakersPage() {
             aria-labelledby="next-edition"
             className="mb-24 grid grid-cols-4 items-end gap-x-6 gap-y-8 md:mb-32 md:grid-cols-12"
           >
-            {/* The field draws this number in ordered red dots; the text itself is invisible. */}
-            <p
-              aria-hidden
-              data-dot-glyph
-              className="col-span-4 -ml-2 text-numeral font-medium text-transparent tabular-nums select-none md:col-span-6"
-            >
-              {String(upcoming.number).padStart(2, "0")}
-            </p>
-            <Reveal className="col-span-4 md:col-span-6 md:col-start-7 md:pb-6">
+            <Reveal className="col-span-4 md:col-span-8">
               <div data-dot-clear className="flex flex-col items-start gap-4">
               <h2 id="next-edition" className="text-title font-medium text-balance">
                 {upcoming.theme ? `Edition ${upcoming.number}: ${upcoming.theme}` : `Edition ${upcoming.number}`}
@@ -103,10 +94,7 @@ export default async function SpeakersPage() {
         ) : null}
 
         {archive.length > 0 ? (
-          // The dot field fades out above the archive and stays out of it.
-          <div data-dot-stop className="relative bg-background">
-            <SpeakerArchive editions={archive} alsoOnStageHeading={copy.alsoOnStageHeading} labels={copy} />
-          </div>
+          <SpeakerArchive editions={archive} alsoOnStageHeading={copy.alsoOnStageHeading} labels={copy} />
         ) : (
           <p className="text-body text-muted">{copy.emptyArchive}</p>
         )}
