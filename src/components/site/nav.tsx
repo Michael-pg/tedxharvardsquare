@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import { FooterGlow } from "./footer-glow";
 
 type Tone = "dark" | "light";
+/** How far a phone scrolls, in px, before the lockup steps out of the text's way. */
+const LOCKUP_LEAVES = 40;
 type ImageKey = MenuImageKey | "general";
 
 const CLIP_OPEN = "inset(0% 0% 0% 0%)";
@@ -27,7 +29,9 @@ const CLIP_TOP = "inset(0% 0% 100% 0%)";
  *
  * The lockup swaps between the supplied white and black artwork depending on
  * what sits behind it. Sections opt in with `data-nav-theme="light"`; anything
- * untagged is treated as dark, which is the whole site today.
+ * untagged is treated as dark, which is the whole site today. On phones the
+ * page's text runs in the same column as the lockup, so it fades out once the
+ * page scrolls and returns at the top or with the menu.
  *
  * The menu is a full-screen panel that wipes down from above: the key pages as
  * ruled rows, the secondary pages beneath, and the footer's red halftone
@@ -48,6 +52,7 @@ export function Nav({
 }) {
   const [open, setOpen] = useState(false);
   const [tone, setTone] = useState<Tone>("dark");
+  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<MenuImageKey | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -94,6 +99,7 @@ export function Nav({
     let frame = 0;
     const sample = () => {
       frame = 0;
+      setScrolled(window.scrollY > LOCKUP_LEAVES);
       const mark = logo.current;
       if (!mark) return;
       const rect = mark.getBoundingClientRect();
@@ -280,6 +286,7 @@ export function Nav({
   };
   // The menu panel is always dark, so it overrides whatever the page shows.
   const onLight = !open && tone === "light";
+  const lockupAway = scrolled && !open;
 
   return (
     <div ref={root}>
@@ -309,7 +316,10 @@ export function Nav({
           width={2072}
           height={701}
           priority
-          className="h-10 w-auto clip-lockup-wordmark md:h-12"
+          className={cn(
+            "h-10 w-auto transition-opacity duration-fast clip-lockup-wordmark motion-reduce:transition-none md:h-12",
+            lockupAway && "max-md:opacity-0",
+          )}
         />
         <div className="h-11" />
       </div>
@@ -327,7 +337,10 @@ export function Nav({
           ref={logo}
           href="/"
           onClick={close}
-          className="pointer-events-auto relative block shrink-0"
+          className={cn(
+            "pointer-events-auto relative block shrink-0 transition-opacity duration-fast motion-reduce:transition-none",
+            lockupAway && "max-md:pointer-events-none max-md:opacity-0 max-md:focus-visible:opacity-100",
+          )}
           aria-label="TEDxHarvardSquare home"
         >
           <Image
