@@ -165,7 +165,7 @@ export default async function FlagshipPage() {
               <span className="text-muted">{edition.year}</span>
             </Reveal>
             {lineup.length > 0 ? (
-              <SpeakerNames speakers={lineup} artistLabel={speakerWords.artistLabel} />
+              <SpeakerNames speakers={lineup} labels={speakerWords} />
             ) : (
               <>
                 <Reveal>

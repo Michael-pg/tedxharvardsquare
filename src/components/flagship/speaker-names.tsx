@@ -7,7 +7,10 @@ import type { SpeakerWithTalk } from "@/content";
 import {
   SPEAKER_OFFSET,
   SpeakerCard,
+  opensDialog,
 } from "@/components/speakers/speaker-card";
+import { useSpeakerDialog } from "@/components/speakers/speaker-dialog";
+import type { SpeakerLabels } from "@/components/speakers/speaker-facts";
 import { objectPosition } from "@/lib/object-position";
 import { cn } from "@/lib/utils";
 
@@ -17,16 +20,18 @@ import { cn } from "@/lib/utils";
  * portrait and title beside the list; the first speaker shows until then.
  * This is a teaser for the lineup: every face stays visible on /speakers.
  * On phones there is no hover, so the lineup is the Speakers page's own cards:
- * two columns, the second set lower.
+ * two columns, the second set lower. Either way a click opens the same dialog as
+ * on Speakers, and closing it leaves the reader where they were.
  */
 export function SpeakerNames({
   speakers,
-  artistLabel,
+  labels,
 }: {
   speakers: SpeakerWithTalk[];
-  artistLabel: string;
+  labels: SpeakerLabels;
 }) {
   const [active, setActive] = useState<string | null>(null);
+  const { open, dialog } = useSpeakerDialog({ speakers, labels, path: "/flagship" });
   const shown = speakers.find((s) => s.slug === active) ?? speakers[0];
 
   return (
@@ -34,7 +39,7 @@ export function SpeakerNames({
       <ul className={cn("grid grid-cols-2 gap-x-6 gap-y-12 md:hidden", speakers.length % 2 === 0 && "pb-16")}>
         {speakers.map((speaker) => (
           <li key={speaker.slug} className={SPEAKER_OFFSET}>
-            <SpeakerCard speaker={speaker} artistLabel={artistLabel} />
+            <SpeakerCard speaker={speaker} artistLabel={labels.artistLabel} onOpen={open} />
           </li>
         ))}
       </ul>
@@ -44,6 +49,9 @@ export function SpeakerNames({
             <li key={speaker.slug}>
               <Link
                 href={`/speakers/${speaker.slug}`}
+                prefetch={false}
+                aria-haspopup="dialog"
+                onClick={opensDialog(speaker.slug, open)}
                 onPointerEnter={() => setActive(speaker.slug)}
                 onFocus={() => setActive(speaker.slug)}
                 className="block py-1"
@@ -59,7 +67,7 @@ export function SpeakerNames({
                   {speaker.name}
                   {speaker.kind === "artist" && (
                     <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
-                      {artistLabel}
+                      {labels.artistLabel}
                     </span>
                   )}
                 </span>
@@ -94,6 +102,7 @@ export function SpeakerNames({
           </div>
         )}
       </div>
+      {dialog}
     </>
   );
 }
