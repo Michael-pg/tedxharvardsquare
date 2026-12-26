@@ -26,7 +26,7 @@ export function Venue({
   day?: string;
   notes: string[];
   mapsLabel: string;
-  /** Tickets: set under the address, after a hairline. */
+  /** Tickets: set under the address. */
   ask?: ReactNode;
 }) {
   const address = [venue.addressLine, `${venue.city}, ${venue.state}`].filter(Boolean).join(", ");
@@ -64,7 +64,7 @@ export function Venue({
           <SquareLink href={maps} variant="secondary">
             {mapsLabel}
           </SquareLink>
-          {ask && <div className="mt-4 flex w-full flex-col items-start gap-6 border-t border-ink-500 pt-8">{ask}</div>}
+          {ask && <div className="mt-8 flex w-full flex-col items-start gap-6">{ask}</div>}
         </Reveal>
       </div>
     </section>

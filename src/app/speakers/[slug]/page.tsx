@@ -101,7 +101,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
             <SpeakerByline speaker={speaker} year={speaker.editionYear} labels={copy} />
 
             {speaker.talk ? (
-              <Reveal as="h2" delay={0.15} className="mt-12 border-t border-rule pt-10 text-title font-medium text-balance">
+              <Reveal as="h2" delay={0.15} className="mt-14 text-title font-medium text-balance">
                 {speaker.talk.title}
                 {speaker.talk.workingTitle ? (
                   <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
@@ -150,7 +150,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
         </article>
 
         {sameEdition.length > 0 ? (
-          <section aria-labelledby="same-edition" className="mt-32 border-t border-rule pt-12 md:mt-48">
+          <section aria-labelledby="same-edition" className="mt-32 md:mt-48">
             <h2 id="same-edition" className="mb-8 text-heading font-medium">
               {`Also on stage in ${speaker.editionYear}`}
             </h2>

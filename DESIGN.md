@@ -57,7 +57,7 @@ ramp. Photography and the 3D scene are the only other sources of colour.
 | `brand-dim` | `#B8001F` | Pressed/active states only. Never text. |
 | `ink-950` (`background`) | `#08080A` | Page background. |
 | `ink-900` / `ink-800` | `#0E0E11` / `#17171C` | Raised surfaces (dialogs, image wells). |
-| `ink-700` (`rule`) | `#232329` | Hairlines and dividers. |
+| `ink-700` (`rule`) | `#232329` | Outlines on controls and the underline on links. Not dividers (see section 5). |
 | `ink-500` | `#5C5C68` | Borders on hover. Never text. |
 | `ink-400` (`muted`) | `#85858F` | Secondary text, metadata. |
 | `ink-300` / `ink-200` | `#ADADB6` / `#D2D2D8` | Supporting and body copy. |
@@ -119,11 +119,18 @@ for the logo only.
 - **Gutters:** `px-6` (24px) on every page, at every width. The header uses the same gutter so the lockup lines up with page content.
 - **Inner page header:** `pt-40 md:pt-56`, `h1` → lead (no eyebrow), then
   `mb-20 md:mb-28` before content.
-- **Sections:** `py-24 md:py-40`, separated by `border-t border-rule`.
+- **Sections:** `py-24 md:py-40`, separated by that space and nothing else.
 - **Widths:** headers `max-w-4xl`, lists `max-w-5xl`, prose `max-w-3xl`.
 - **Grids:** 1 → 2 (`sm`) → 3 (`lg`) columns; `gap-x-8 gap-y-16`. Use a grid
   only when items are genuinely parallel (a lineup); otherwise, a list.
-- Generous vertical space is the default. When unsure, add space, not lines.
+- **No divider lines** (owner, 2026-12-26): not between sections, rows, columns
+  or facts, and not in the menu or the footer. They read as AI-made. Set things
+  apart with space, size and alignment. Borders belong only to controls
+  (buttons, pills, the header box) and a dialog's edge.
+- **No filler copy** (owner, same day). A heading does not need a sentence under
+  it. Keep a line only if it tells the reader something the page does not
+  already say (a date, a place, who, what happens next); never repeat another
+  page's words. If a section only holds filler, drop the section.
 
 ---
 
@@ -163,7 +170,7 @@ for the logo only.
   a `data-dot-stop` for a closing moment (Flagship's last ask); it fades out
   above the footer so it never meets the footer glow.
 - **Airy over packed.** Flagship tried a packed bento and the owner found it
-  stuffed: tiles need open space between them, facts sit on a hairline, not a
+  stuffed: tiles need open space between them, facts sit in open space, not on a
   surface, and big type never stacks straight under the hero's big type.
 - Animate `transform` and `opacity`; height only for disclosure (accordion).
 - **`prefers-reduced-motion` is mandatory:** skip creating tweens; content

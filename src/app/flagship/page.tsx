@@ -118,17 +118,15 @@ export default async function FlagshipPage() {
   const tickets = edition && (
     <>
       {copy && copy.included.length > 0 ? (
-        <ul className="w-full">
+        <ul className="flex w-full flex-col gap-3">
           {copy.included.map((item) => (
-            <li key={item} className="border-b border-rule py-3 text-body last:border-b-0">
+            <li key={item} className="text-body">
               {item}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="max-w-md text-body text-ink-200">
-          {words.notOnSale}
-        </p>
+        !edition.ticketUrl && <p className="max-w-md text-body text-ink-200">{words.notOnSale}</p>
       )}
       <div className="flex flex-wrap gap-2">
         {joinHref && <SquareLink href={joinHref}>{joinLabel}</SquareLink>}
@@ -140,10 +138,10 @@ export default async function FlagshipPage() {
   );
 
   const connections: Connection[] = [
-    { title: words.connectionsHouseTitle, body: words.connectionsHouseBody, href: "/house" },
-    { title: words.connectionsSponsorTitle, body: words.connectionsSponsorBody, href: "/sponsor" },
+    { title: words.connectionsHouseTitle, href: "/house" },
+    { title: words.connectionsSponsorTitle, href: "/sponsor" },
     ...(site.newsletterUrl
-      ? [{ title: words.connectionsListTitle, body: words.connectionsListBody, href: site.newsletterUrl }]
+      ? [{ title: words.connectionsListTitle, href: site.newsletterUrl }]
       : []),
   ];
 
@@ -234,23 +232,17 @@ export default async function FlagshipPage() {
         {/* Every Flagship so far, a row each: proof, just before the ask. */}
         {pastEditions.length > 0 && (
           <section id="editions" aria-labelledby="editions-title" className="scroll-mt-16 px-6 py-20 md:py-32">
-            <div className="mb-10 grid grid-cols-4 gap-x-6 gap-y-6 md:mb-14 md:grid-cols-12">
-              <Reveal as="h2" className="col-span-4 self-end text-display font-medium md:col-span-8">
-                <span id="editions-title">{words.editionsHeading}</span>
-              </Reveal>
-              <Reveal as="p" className="col-span-4 max-w-md self-end text-lead text-ink-300 md:col-span-4 md:col-start-9">
-                {words.editionsIntro}
-              </Reveal>
-            </div>
+            <Reveal as="h2" className="mb-10 text-display font-medium md:mb-14">
+              <span id="editions-title">{words.editionsHeading}</span>
+            </Reveal>
             <EditionList editions={pastEditions.map(toRow)} watchLabel={words.watchTalksLabel} />
           </section>
         )}
 
         {/* The people in the room, and the ways to stay among them. */}
-        <section aria-labelledby="connections-title" className="border-t border-rule px-6 py-24 md:py-40">
+        <section aria-labelledby="connections-title" className="px-6 pt-4 pb-24 md:pt-8 md:pb-40">
           <Connections
             heading={words.connectionsHeading}
-            body={words.connectionsBody}
             image={copy?.audienceImage}
             links={connections}
           />

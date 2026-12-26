@@ -66,8 +66,8 @@ export const siteSettings = defineType({
         "Appears in the browser tab and in link previews, after the organization name. The home page shows it as its headline only when there is no Flagship edition.",
       validation: (r) => r.required(),
     }),
-    copyField("footerHeading", "Sign-up heading", "The heading at the top of the footer, on every page.", { group: "footer" }),
-    copyField("footerBody", "Sign-up text", "The line under it.", { group: "footer", rows: 2 }),
+    copyField("footerHeading", "Sign-up heading", "The heading at the top of the footer, on every page.", { group: "footer", hidden: true }),
+    copyField("footerBody", "Sign-up line", "At the top of the footer, on every page: what subscribers hear about.", { group: "footer", rows: 2 }),
     copyField("footerSubscribeLabel", "Subscribe button", "Opens the newsletter sign-up link (Contact & social).", {
       group: "footer",
     }),

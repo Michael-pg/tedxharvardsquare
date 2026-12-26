@@ -57,7 +57,9 @@ export function Reveal({
         scrollTrigger: { trigger: element, start: "top 85%", once: true },
       });
     },
-    { scope: container, dependencies: [reducedMotion, delay, y, stagger] },
+    // The preference reads false until hydration, so the first run may already
+    // have hidden the content; revert it, or it stays hidden for good.
+    { scope: container, dependencies: [reducedMotion, delay, y, stagger], revertOnUpdate: true },
   );
 
   // TypeScript collapses props to `never` when a polymorphic `as` is combined

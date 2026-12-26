@@ -42,7 +42,7 @@ function FooterLink({ label, href }: NavItem) {
 function Column({ title, links }: { title: string; links: NavItem[] }) {
   if (links.length === 0) return null;
   return (
-    <div className="border-t border-rule pt-4 lg:col-span-2">
+    <div className="lg:col-span-2">
       <h2 className="mb-5 text-small text-muted">{title}</h2>
       <ul className="space-y-2.5">
         {links.map((link) => (
@@ -56,8 +56,8 @@ function Column({ title, links }: { title: string; links: NavItem[] }) {
 }
 
 /**
- * Site footer: sign-up and link columns in one row, each hung from a hairline
- * rule so the row reads as a grid, then a meta row and the lockup over a red
+ * Site footer: sign-up and link columns in one row, set apart by space
+ * alone, then a meta row and the lockup over a red
  * halftone glow — the hero's pixel field returning at the bottom of the page.
  * Buttons are the site's square ones.
  *
@@ -98,11 +98,8 @@ export async function SiteFooter() {
 
       {/* Sign-up and links */}
       <div className="relative z-10 grid grid-cols-2 gap-x-8 gap-y-14 px-6 pt-24 md:grid-cols-4 md:pt-40 lg:grid-cols-12">
-        <div className="col-span-2 border-t border-rule pt-4 md:col-span-4 lg:col-span-4 lg:pr-12">
-          <h2 className="text-title font-medium">{copy.footerHeading}</h2>
-          <p className="mt-3 max-w-sm text-lead text-balance text-ink-300">
-            {copy.footerBody}
-          </p>
+        <div className="col-span-2 md:col-span-4 lg:col-span-4 lg:pr-12">
+          <h2 className="max-w-sm text-heading font-medium text-balance">{copy.footerBody}</h2>
           {signUps.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
               {signUps.map((link) => (

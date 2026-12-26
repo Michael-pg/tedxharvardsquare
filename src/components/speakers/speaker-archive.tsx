@@ -259,7 +259,7 @@ export function SpeakerArchive({
                 {role ? <p className="mt-3 text-lead text-pretty text-ink-300">{role}</p> : null}
                 <SpeakerByline speaker={open} year={open.editionYear} labels={labels} />
                 {open.talk ? (
-                  <h3 className="mt-10 border-t border-rule pt-8 text-title font-medium text-balance">
+                  <h3 className="mt-12 text-title font-medium text-balance">
                     {open.talk.title}
                     {open.talk.workingTitle ? (
                       <span className="ml-3 text-small font-normal tracking-normal whitespace-nowrap text-muted">
@@ -304,9 +304,9 @@ export function SpeakerArchive({
               </div>
 
               {/* Pinned under the text: step through the archive without closing. */}
-              <nav aria-label="More speakers" className="flex shrink-0 items-stretch border-t border-rule">
+              <nav aria-label="More speakers" className="flex shrink-0 items-stretch bg-ink-800">
                 <StepButton speaker={prev} direction="prev" onStep={(slug) => openSpeaker(slug, { push: false })} />
-                <p className="flex items-center border-x border-rule px-4 text-small text-muted tabular-nums" aria-live="polite">
+                <p className="flex items-center px-4 text-small text-muted tabular-nums" aria-live="polite">
                   {`${index + 1} / ${all.length}`}
                 </p>
                 <StepButton speaker={next} direction="next" onStep={(slug) => openSpeaker(slug, { push: false })} />

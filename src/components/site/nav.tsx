@@ -34,7 +34,7 @@ const CLIP_TOP = "inset(0% 0% 100% 0%)";
  * page scrolls and returns at the top or with the menu.
  *
  * The menu is a full-screen panel that wipes down from above: the key pages as
- * ruled rows, the secondary pages beneath, and the footer's red halftone
+ * large rows, the secondary pages beneath, and the footer's red halftone
  * rising from the bottom edge. From md up a photograph fills the left column,
  * swapped per link on hover; phones skip it and give the space to the links.
  */
@@ -446,9 +446,9 @@ export function Nav({
           </div>
 
           <div className="flex flex-col md:justify-center">
-            <ul onMouseLeave={() => setActive(null)} className="border-t border-rule">
+            <ul onMouseLeave={() => setActive(null)}>
               {menuPrimary.map((item) => (
-                <li key={item.href} className="border-b border-rule">
+                <li key={item.href}>
                   <Link
                     href={item.href}
                     onClick={close}

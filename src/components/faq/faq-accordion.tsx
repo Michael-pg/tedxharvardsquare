@@ -17,7 +17,7 @@ import type { Faq } from "@/content/types";
  */
 export function FaqAccordion({ items }: { items: Faq[] }) {
   return (
-    <ul className="border-t border-rule">
+    <ul className="-mt-5">
       {items.map((item, i) => (
         <FaqItem key={item.slug} item={item} number={i + 1} />
       ))}
@@ -53,14 +53,14 @@ function FaqItem({ item, number }: { item: Faq; number: number }) {
   );
 
   return (
-    <li className="border-b border-rule">
+    <li>
       <h2>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="group flex w-full items-start gap-4 py-7 text-left md:gap-8"
+          className="group flex w-full items-start gap-4 py-5 text-left md:gap-8"
         >
           <span
             aria-hidden

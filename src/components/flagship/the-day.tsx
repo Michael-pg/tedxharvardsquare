@@ -50,7 +50,7 @@ function ReasonPhoto({ reason, className, fray }: { reason: Reason; className: s
 
 /**
  * A reason's words: its title and, where there is one, its body, then the
- * fact that goes with it on a hairline. Its photo's dots drift toward it
+ * fact that goes with it beneath. Its photo's dots drift toward it
  * across the gutter (`PhotoFray`).
  */
 function ReasonText({
@@ -67,7 +67,7 @@ function ReasonText({
       <div data-dot-clear className="relative flex flex-col gap-5">
         <h3 className="text-title font-medium text-balance">{reason.title}</h3>
         {reason.body && <p className="max-w-md text-lead text-ink-300">{reason.body}</p>}
-        {children && <div className="mt-3 flex flex-col gap-6 border-t border-rule pt-5">{children}</div>}
+        {children && <div className="mt-5 flex flex-col gap-6">{children}</div>}
       </div>
     </div>
   );
@@ -78,7 +78,7 @@ function ReasonText({
  * photographs, each with its title and words and one of the facts a visitor is looking for set
  * opposite it (when and where, who comes, how the last one went and the way
  * in). Airy like the rest of the page: open space between the rows, no tile
- * surfaces, no type over photos, a hairline above each fact.
+ * surfaces, no type over photos, no rules.
  *
  * It assembles as it scrolls in, the page's one set piece: each photo opens
  * from a thin slit while the image inside settles from a slight zoom; the text
@@ -150,7 +150,7 @@ export function TheDay({
         );
       });
     },
-    { scope: ref, dependencies: [reducedMotion] },
+    { scope: ref, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   // One fact per reason, in order. With fewer than three reasons the facts

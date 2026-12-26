@@ -21,21 +21,21 @@ export type PastEditionRow = {
 };
 
 /**
- * Past Flagships as a short list, newest first, one compact row each between
- * hairlines: a small photo, the theme, one line of when, where and how it
+ * Past Flagships as a short list, newest first, one compact row each, set
+ * apart by space alone: a small photo, the theme, one line of when, where and how it
  * went, and a way to the talks. Kept short so the archive can grow a row a
  * year without the section growing a screen.
  */
 export function EditionList({ editions, watchLabel }: { editions: PastEditionRow[]; watchLabel: string }) {
   return (
-    <Reveal as="ol" stagger className="border-t border-rule">
+    <Reveal as="ol" stagger className="flex flex-col gap-y-16 md:gap-y-12">
       {editions.map((edition) => {
         const focus = edition.image?.focus ?? { x: 0.5, y: 0.5 };
         const meta = [edition.when ?? String(edition.year), edition.where, ...edition.figures].filter(Boolean);
         return (
           <li
             key={edition.number}
-            className="grid grid-cols-4 items-center gap-x-6 gap-y-4 border-b border-rule py-6 md:grid-cols-12"
+            className="grid grid-cols-4 items-center gap-x-6 gap-y-5 md:grid-cols-12"
           >
             <div className="relative col-span-2 aspect-3/2 overflow-hidden bg-ink-900 md:col-span-2">
               {edition.image && (
