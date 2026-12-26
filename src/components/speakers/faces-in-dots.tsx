@@ -39,7 +39,7 @@ export function FacesInDots({ images, className }: { images: ImageContent[]; cla
           image && (
             <div
               key={t}
-              className={cn("absolute inset-0 transition-opacity duration-slow", t === turn ? "opacity-100" : "opacity-0")}
+              className={cn("absolute inset-0 transition-opacity duration-(--duration-slow) ease-in-out-quad", t === turn ? "opacity-100" : "opacity-0")}
             >
               <HalftonePhoto
                 image={{ ...image, alt: "" }}
