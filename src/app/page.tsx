@@ -67,6 +67,7 @@ export default async function Home() {
   // The talks picked in Studio, in their order; until some are picked, talks
   // with a stage photo and a published video first, so most rows show the
   // talk itself and play something.
+  const pastArchive = archive.filter((speaker) => speaker.editionStatus === "past");
   const talkRank = (speaker: (typeof archive)[number]) =>
     Number(Boolean(speaker.talk?.still)) * 2 + Number(Boolean(speaker.talk?.videoUrl));
   const pickedTalks = home.featuredTalkSlugs
@@ -75,10 +76,11 @@ export default async function Home() {
   const featuredTalks = (
     pickedTalks.length > 0
       ? pickedTalks
-      : archive.filter((speaker) => speaker.talk?.title).sort((a, b) => talkRank(b) - talkRank(a))
+      : pastArchive.filter((speaker) => speaker.talk?.title).sort((a, b) => talkRank(b) - talkRank(a))
   ).slice(0, FEATURED_TALKS);
-  const talkCount = archive.filter((speaker) => speaker.talk).length;
-  const editionCount = new Set(archive.map((speaker) => speaker.editionYear)).size;
+  // Talks already given: the next edition's lineup is in the archive too.
+  const talkCount = pastArchive.filter((speaker) => speaker.talk).length;
+  const editionCount = new Set(pastArchive.map((speaker) => speaker.editionYear)).size;
   // A speaker lit on a dark stage; the second hero frame is one.
   const flagshipPhoto = home.flagshipPhoto ?? home.heroImages[1];
   // The theme's statement, written as broken lines; here it runs as one sentence pair.

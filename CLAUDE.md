@@ -88,6 +88,11 @@ one-time scripts. Neither should be re-run — both overwrite Studio edits.
   Alt text was written for every image; speaker portraits use "Portrait of
   {name}".
 
+- The 2027 lineup (7 speakers, 2 artists; ids `speaker-2027-*`, `talk-2027-*`)
+  was added 2026-12-26 from the marketing playbook's SPEAKER tab. The dataset
+  is publicly readable, so the sheet's internal columns (topics to avoid,
+  employer limits, permissions, notes) must never be copied into Sanity.
+
 House events, team, and past-edition themes are still empty, awaiting real
 content from the organizers. Do not fill them with plausible-looking fakes;
 placeholder people survive to production. **Edition numbering (owner, 2026-09-25):**

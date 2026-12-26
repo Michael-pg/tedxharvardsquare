@@ -80,6 +80,13 @@ export const pageCopy = {
     alsoOnStageHeading: "Also on stage",
     emptyArchive: "The speaker archive is being assembled.",
     backLabel: "All speakers",
+    artistLabel: "Artist",
+    workingTitleLabel: "Working title",
+    pronunciationLabel: "Say it",
+    pronounsLabel: "Pronouns",
+    basedInLabel: "Based in",
+    funFactLabel: "Fun fact",
+    photoCreditLabel: "Photo:",
     seoDescription:
       "Meet the innovators, scientists, founders, and leaders who have taken the TEDxHarvardSquare stage. Exploring AI, biotech, climate, equity, and human potential.",
     shareTagline: "Talks from the TEDxHarvardSquare stage",

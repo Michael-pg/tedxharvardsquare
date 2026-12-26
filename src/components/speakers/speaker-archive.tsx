@@ -10,6 +10,8 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { SpeakerWithTalk } from "@/content/types";
+import { objectPosition } from "@/lib/object-position";
+import { SpeakerFacts, type SpeakerLabels } from "./speaker-facts";
 import { PrintedPortrait } from "./printed-portrait";
 
 export type ArchiveEdition = {
@@ -45,10 +47,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function SpeakerArchive({
   editions,
   alsoOnStageHeading,
+  labels,
 }: {
   editions: ArchiveEdition[];
   /** Above each edition's performers. */
   alsoOnStageHeading: string;
+  /** Around each speaker's details. */
+  labels: SpeakerLabels;
 }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -179,6 +184,7 @@ export function SpeakerArchive({
           key={edition.slug}
           edition={edition}
           alsoOnStageHeading={alsoOnStageHeading}
+          labels={labels}
           onOpen={(slug) => openSpeaker(slug, { push: true })}
         />
       ))}
@@ -225,7 +231,7 @@ export function SpeakerArchive({
                   alt={open.headshot.alt}
                   fill
                   sizes="40vw"
-                  style={{ objectPosition: `${(open.headshot.focus?.x ?? 0.5) * 100}% ${(open.headshot.focus?.y ?? 0.3) * 100}%` }}
+                  style={{ objectPosition: objectPosition(open.headshot) }}
                   className="object-cover"
                 />
               </div>
@@ -242,6 +248,7 @@ export function SpeakerArchive({
                       alt={open.headshot.alt}
                       fill
                       sizes="100vw"
+                      style={{ objectPosition: objectPosition(open.headshot) }}
                       className="object-cover"
                     />
                   </div>
@@ -255,12 +262,18 @@ export function SpeakerArchive({
                 ) : null}
                 {openEdition ? (
                   <p className="mt-2 text-small text-muted">
-                    {`Edition ${openEdition.number}, ${openEdition.year}`}
+                    {[`Edition ${openEdition.number}, ${openEdition.year}`, open.kind === "artist" && labels.artistLabel]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 ) : null}
                 {open.talk ? (
                   <p className="mt-8 text-lead font-medium text-balance">{open.talk.title}</p>
                 ) : null}
+                {open.talk?.workingTitle ? (
+                  <p className="mt-2 text-small text-muted">{labels.workingTitleLabel}</p>
+                ) : null}
+                {open.talk?.premise ? <p className="mt-4 text-body text-ink-300">{open.talk.premise}</p> : null}
 
                 {videoId ? (
                   <YouTubeEmbed
@@ -274,6 +287,7 @@ export function SpeakerArchive({
                 {open.bio ? (
                   <p className="mt-8 text-body text-ink-200 whitespace-pre-line">{open.bio}</p>
                 ) : null}
+                <SpeakerFacts speaker={open} labels={labels} />
 
                 {open.links.length > 0 ? (
                   <ul className="mt-8 flex flex-wrap gap-3">
@@ -314,13 +328,15 @@ export function SpeakerArchive({
 function EditionSection({
   edition,
   alsoOnStageHeading,
+  labels,
   onOpen,
 }: {
   edition: ArchiveEdition;
   alsoOnStageHeading: string;
+  labels: SpeakerLabels;
   onOpen: (slug: string) => void;
 }) {
-  const talks = edition.speakers.filter((s) => s.talk).length;
+  const talks = edition.speakers.filter((s) => s.kind === "speaker" && s.talk).length;
   const titleId = `edition-${edition.number}`;
   return (
     <section
@@ -348,7 +364,7 @@ function EditionSection({
         <ul className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {edition.speakers.map((speaker) => (
             <li key={speaker.slug}>
-              <SpeakerCard speaker={speaker} onOpen={onOpen} />
+              <SpeakerCard speaker={speaker} artistLabel={labels.artistLabel} onOpen={onOpen} />
             </li>
           ))}
         </ul>
@@ -374,7 +390,15 @@ function EditionSection({
 /** "Accompanied by …" reads as part of the sentence after a comma. */
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-function SpeakerCard({ speaker, onOpen }: { speaker: SpeakerWithTalk; onOpen: (slug: string) => void }) {
+function SpeakerCard({
+  speaker,
+  artistLabel,
+  onOpen,
+}: {
+  speaker: SpeakerWithTalk;
+  artistLabel: string;
+  onOpen: (slug: string) => void;
+}) {
   return (
     <Link
       href={speakerPath(speaker.slug)}
@@ -405,6 +429,7 @@ function SpeakerCard({ speaker, onOpen }: { speaker: SpeakerWithTalk; onOpen: (s
         ) : null}
       </div>
       <h3 className="text-heading font-medium">{speaker.name}</h3>
+      {speaker.kind === "artist" ? <p className="mt-1 text-small text-muted">{artistLabel}</p> : null}
       {speaker.title ? <p className="mt-2 text-label text-muted uppercase">{speaker.title}</p> : null}
       {speaker.talk ? (
         <p className="mt-4 text-body text-ink-300 transition-colors duration-fast group-hover:text-foreground">

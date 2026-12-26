@@ -504,20 +504,30 @@ export const speaker = defineType({
   title: "Speaker",
   type: "document",
   icon: Mic,
+  groups: [
+    { name: "lineup", title: "Lineup", default: true },
+    { name: "profile", title: "Profile" },
+    { name: "photo", title: "Photo" },
+  ],
   fields: [
     defineField({
       name: "name",
+      group: "lineup",
       type: "string",
       description: "Shown on the Speakers page.",
       validation: (r) => r.required(),
     }),
-    slugField("name"),
+    { ...slugField("name"), group: "lineup" },
     defineField({
       name: "kind",
+      group: "lineup",
       type: "string",
+      description:
+        "Speakers and artists get a portrait and their own page. Performers are credited in one line under their edition.",
       options: {
         list: [
           { title: "Speaker", value: "speaker" },
+          { title: "Artist", value: "artist" },
           { title: "Performer", value: "performer" },
         ],
         layout: "radio",
@@ -528,6 +538,7 @@ export const speaker = defineType({
     }),
     defineField({
       name: "track",
+      group: "lineup",
       type: "string",
       description: "Which programme they appeared in.",
       options: {
@@ -543,6 +554,7 @@ export const speaker = defineType({
     }),
     defineField({
       name: "edition",
+      group: "lineup",
       type: "reference",
       to: [{ type: "edition" }],
       description:
@@ -556,35 +568,74 @@ export const speaker = defineType({
     }),
     defineField({
       name: "title",
+      group: "profile",
       type: "string",
       description:
         'Professional title, e.g. "Neuroscientist". Shown in small capitals under their name on the Speakers page.',
     }),
-    defineField({ name: "organization", type: "string" }),
+    defineField({ name: "organization", group: "profile", type: "string" }),
+    defineField({
+      name: "shortBio",
+      group: "profile",
+      title: "Short bio",
+      type: "text",
+      rows: 2,
+      description: "One sentence, about 100 characters. Used in search results and link previews.",
+      validation: (r) => r.max(160).warning("Search results cut off after about 160 characters."),
+    }),
     defineField({
       name: "bio",
+      group: "profile",
       type: "text",
       rows: 6,
       description: "Shown when a visitor opens this speaker on the Speakers page.",
     }),
     defineField({
       name: "credit",
+      group: "lineup",
       type: "string",
       description: 'Performers only — e.g. "Accompanied by Julian Oliver".',
       hidden: ({ document }) => document?.kind !== "performer",
     }),
     defineField({
+      name: "disclaimer",
+      group: "profile",
+      type: "text",
+      rows: 2,
+      description:
+        'Shown under the bio, word for word. For speakers whose employer requires one, e.g. "The views expressed are strictly my own…".',
+    }),
+    defineField({ name: "pronouns", group: "profile", type: "string", description: 'e.g. "She/her". Leave empty if not given.' }),
+    defineField({
+      name: "pronunciation",
+      group: "profile",
+      title: "How to say the name",
+      type: "string",
+      description: 'e.g. "DEH-niz Kahp-TAHN".',
+    }),
+    defineField({ name: "basedIn", group: "profile", title: "Based in", type: "string", description: 'e.g. "Seattle, Washington".' }),
+    defineField({ name: "funFact", group: "profile", title: "Fun fact", type: "string" }),
+    defineField({
       name: "headshot",
+      group: "photo",
       type: "accessibleImage",
-      description: "Portrait for the Speakers page. Square or portrait crops work best.",
+      description: "Portrait for the Speakers page. Square or portrait crops work best. Set the hotspot on the face so crops keep it.",
+    }),
+    defineField({
+      name: "photoCredit",
+      group: "photo",
+      title: "Photo credit",
+      type: "string",
+      description: "The photographer's name only. Shown beside the portrait.",
     }),
     defineField({
       name: "links",
+      group: "profile",
       type: "array",
       description: "Their website or profiles, listed under the bio.",
       of: [defineArrayMember({ type: "link" })],
     }),
-    orderField,
+    { ...orderField, group: "lineup" },
   ],
   orderings: [
     { title: "Lineup order", name: "orderAsc", by: [{ field: "order", direction: "asc" }] },
@@ -613,6 +664,13 @@ export const talk = defineType({
       validation: (r) => r.required(),
     }),
     slugField(),
+    defineField({
+      name: "workingTitle",
+      title: "Working title",
+      type: "boolean",
+      description: "On while the title may still change. The site marks it as a working title; turn off once it is final.",
+      initialValue: false,
+    }),
     defineField({
       name: "premise",
       type: "text",

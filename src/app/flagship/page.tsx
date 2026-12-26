@@ -95,16 +95,17 @@ const toRow = (edition: PastEdition): PastEditionRow => ({
  * Speakers.
  */
 export default async function FlagshipPage() {
-  const [site, words, edition, archive, home, topics, pastEditions] = await Promise.all([
+  const [site, words, speakerWords, edition, archive, home, topics, pastEditions] = await Promise.all([
     getSiteSettings(),
     getPageCopy("flagshipPage"),
+    getPageCopy("speakersPage"),
     getCurrentEdition(),
     getSpeakerArchive(),
     getHomePage(),
     getTopics(),
     getPastEditions(),
   ]);
-  const lineup = edition ? (await getSpeakers(edition.slug)).filter((s) => s.kind === "speaker") : [];
+  const lineup = edition ? (await getSpeakers(edition.slug)).filter((s) => s.kind !== "performer") : [];
 
   const title = edition ? `TEDxHarvardSquare ${edition.year}` : "TEDxHarvardSquare";
   const copy = edition?.page;
@@ -192,7 +193,7 @@ export default async function FlagshipPage() {
               <span className="text-muted">{edition.year}</span>
             </Reveal>
             {lineup.length > 0 ? (
-              <SpeakerNames speakers={lineup} />
+              <SpeakerNames speakers={lineup} artistLabel={speakerWords.artistLabel} />
             ) : (
               <>
                 <Reveal>
