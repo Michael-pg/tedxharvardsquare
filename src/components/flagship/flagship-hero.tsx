@@ -31,11 +31,11 @@ export function FlagshipHero({
   return (
     <section data-dot-scene="rise" className="flex min-h-svh flex-col px-6 pt-24 pb-7 md:pt-28">
       {(when || venue || city) && (
-        <p data-dot-clear className="flex w-fit flex-col text-body font-bold">
+        <p data-dot-clear className="flex w-fit flex-col text-body tracking-wide uppercase">
           {when && <span>{when}</span>}
           {(venue || city) && (
             // Each part keeps to one line; a narrow screen breaks between them.
-            <span className="flex flex-wrap gap-x-2">
+            <span className="flex flex-wrap gap-x-1">
               {venue && <span className="whitespace-nowrap">{city ? `${venue},` : venue}</span>}
               {city && <span className="whitespace-nowrap">{city}</span>}
             </span>
