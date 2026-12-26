@@ -673,9 +673,10 @@ export const talk = defineType({
     }),
     defineField({
       name: "premise",
+      title: "Talk summary",
       type: "text",
-      rows: 2,
-      description: "The one-sentence idea worth spreading.",
+      rows: 5,
+      description: "What the talk is about, shown under its title on the speaker's page and panel. Leave empty to show nothing.",
     }),
     defineField({
       name: "speaker",

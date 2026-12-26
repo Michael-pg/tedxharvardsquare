@@ -6,7 +6,11 @@ import { navigation, type NavItem } from "@/content/navigation";
 import { TEDX_PROGRAM_URL } from "@/content/tedx";
 import { SquareLink } from "@/components/ui/square-link";
 import { FooterGlow } from "./footer-glow";
-import { BackToTop, CambridgeTime } from "./footer-meta";
+import { BackToTop, CambridgeTime, CopyrightYear } from "./footer-meta";
+
+/** The year in Cambridge, not on the server, whose clock runs on UTC. */
+const currentYear = () =>
+  new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/New_York" }).format(new Date());
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
@@ -124,7 +128,7 @@ export async function SiteFooter() {
           <CambridgeTime />
           <BackToTop label={copy.backToTopLabel} />
           <p className="text-small text-muted">
-            © {new Date().getFullYear()} {site.name} · Created by{" "}
+            © <CopyrightYear rendered={currentYear()} /> {site.name} · Created by{" "}
             <a
               href="https://www.michaelperezgelinas.com/"
               target="_blank"

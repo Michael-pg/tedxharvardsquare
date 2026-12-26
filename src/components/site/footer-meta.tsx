@@ -33,6 +33,17 @@ export function CambridgeTime() {
   );
 }
 
+const yearFormat = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/New_York" });
+const getYear = () => yearFormat.format(new Date());
+
+/**
+ * The copyright year, by Cambridge time. A page can sit in the cache past New
+ * Year, so the browser corrects the year the server wrote (`rendered`).
+ */
+export function CopyrightYear({ rendered }: { rendered: string }) {
+  return useSyncExternalStore(subscribe, getYear, () => rendered);
+}
+
 export function BackToTop({ label }: { label: string }) {
   const reducedMotion = useReducedMotion();
   return (
