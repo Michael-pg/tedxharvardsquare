@@ -19,8 +19,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZon
 /**
  * The speaker archive: every edition on one page, newest first. The page-wide
  * dot field, faded back a little from home's, runs the whole way down: it
- * draws each edition's number in dots as it scrolls in, keeps clear of the
- * portraits and their captions, and hands over to the footer's glow.
+ * keeps clear of the portraits and their captions, and hands over to the footer's glow.
  */
 export default async function SpeakersPage() {
   const [editions, speakers, everyone, copy] = await Promise.all([
@@ -73,15 +72,7 @@ export default async function SpeakersPage() {
             aria-labelledby="next-edition"
             className="mb-24 grid grid-cols-4 items-end gap-x-6 gap-y-8 md:mb-32 md:grid-cols-12"
           >
-            {/* The field draws this number in ordered red dots; the text itself is invisible. */}
-            <p
-              aria-hidden
-              data-dot-glyph
-              className="col-span-4 -ml-2 text-numeral font-medium text-transparent tabular-nums select-none md:col-span-6"
-            >
-              {String(upcoming.number).padStart(2, "0")}
-            </p>
-            <Reveal className="col-span-4 md:col-span-6 md:col-start-7 md:pb-6">
+            <Reveal className="col-span-4 md:col-span-8">
               <div data-dot-clear className="flex flex-col items-start gap-4">
               <h2 id="next-edition" className="text-title font-medium text-balance">
                 {upcoming.theme ? `Edition ${upcoming.number}: ${upcoming.theme}` : `Edition ${upcoming.number}`}

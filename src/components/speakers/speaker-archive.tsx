@@ -30,12 +30,10 @@ export type ArchiveEdition = {
 
 const ARCHIVE_PATH = "/speakers";
 const speakerPath = (slug: string) => `${ARCHIVE_PATH}/${slug}`;
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The speaker archive: every edition on one page, newest first. Each edition
- * opens on its number, drawn by the page's dot field, and its lineup runs down
- * the page as large and small portraits, which arrive as red halftone prints
+ * opens on its theme, and its lineup runs down the page as large and small portraits, which arrive as red halftone prints
  * and develop into photographs (`PrintedPortrait`).
  *
  * Each speaker is a real link to their own page (`/speakers/[slug]`), which is
@@ -342,8 +340,7 @@ const placement = (index: number, count: number) => {
 };
 
 /**
- * One edition. Its number is drawn by the dot field, a dot at a time as it
- * scrolls in; beside it, the theme and one line of facts; then the lineup.
+ * One edition: its theme, one line of facts, then the lineup.
  */
 function EditionSection({
   edition,
@@ -360,26 +357,23 @@ function EditionSection({
   const titleId = `edition-${edition.number}`;
   return (
     <section aria-labelledby={titleId} className="pb-32 md:pb-56">
-      <header className="mb-16 grid grid-cols-4 items-end gap-x-6 gap-y-8 md:mb-32 md:grid-cols-12">
-        {/* The field draws this number; the text itself is invisible. */}
-        <p
-          aria-hidden
-          data-dot-glyph
-          className="col-span-4 -ml-2 text-numeral font-medium text-transparent tabular-nums select-none md:col-span-7"
-        >
-          {pad(edition.number)}
-        </p>
-        <Reveal className="col-span-4 md:col-span-5 md:col-start-8 md:pb-6">
-          <div data-dot-clear>
-            <h2 id={titleId} className="scroll-mt-32 text-title font-medium text-balance">
-              {edition.theme ? `Edition ${edition.number}: ${edition.theme}` : `Edition ${edition.number}`}
-            </h2>
-            <p className="mt-4 text-lead text-pretty text-ink-300">
-              {[edition.when, edition.venue, talks > 0 && `${talks} talks`].filter(Boolean).join(DOT)}
-            </p>
-          </div>
-        </Reveal>
-      </header>
+      <Reveal className="mb-12 max-w-5xl md:mb-24">
+        <header data-dot-clear>
+          <h2 id={titleId} className="scroll-mt-32 text-statement font-medium text-balance">
+            {edition.theme ?? `Edition ${edition.number}`}
+          </h2>
+          <p className="mt-4 text-lead text-pretty text-ink-300 md:mt-6">
+            {[
+              edition.theme && `Edition ${edition.number}`,
+              edition.when,
+              edition.venue,
+              talks > 0 && `${talks} talks`,
+            ]
+              .filter(Boolean)
+              .join(DOT)}
+          </p>
+        </header>
+      </Reveal>
 
       <ul className="grid grid-cols-2 gap-x-6 gap-y-16 md:grid-cols-12 md:gap-y-32">
         {edition.speakers.map((speaker, i) => {

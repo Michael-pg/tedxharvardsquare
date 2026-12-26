@@ -45,7 +45,7 @@ const hash = (i: number, j: number, k: number) => {
   return s - Math.floor(s);
 };
 /** The per-cell `hash` seeds the draw loop reads. */
-const SEEDS = [1, 2, 3, 5, 6, 7, 8, 9, 11] as const;
+const SEEDS = [1, 2, 3, 5, 6, 7, 8, 9] as const;
 /**
  * Everything about a cell that never changes between frames, worked out once
  * per viewport size: its random seeds, and the sines and cosines of its
@@ -104,41 +104,6 @@ const RIPPLE = 0.07 + 0.045 + 0.05;
 const greyBucket = (v: number) => (v < 0.08 ? 0 : v < 0.16 ? 1 : v < 0.33 ? 2 : v < 0.66 ? 3 : 4);
 const redBucket = (v: number) => (v > 0.97 ? RED.length - 1 : Math.min(RED.length - 2, Math.floor(v * (RED.length - 1))));
 
-type Glyph = { el: HTMLElement; width: number; height: number; alpha: Uint8ClampedArray };
-
-/**
- * Draws a text element's glyphs into an alpha mask, positioned exactly where
- * the browser laid them out, so the field can fill the letterforms with dots.
- */
-function buildGlyph(el: HTMLElement): Glyph | null {
-  const box = el.getBoundingClientRect();
-  const width = Math.ceil(box.width);
-  const height = Math.ceil(box.height);
-  if (!width || !height) return null;
-  const mask = document.createElement("canvas");
-  mask.width = width;
-  mask.height = height;
-  const ctx = mask.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return null;
-  const style = getComputedStyle(el);
-  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing;
-  ctx.fillStyle = "#fff";
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const text = node.textContent ?? "";
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const rect = range.getBoundingClientRect();
-    const metrics = ctx.measureText(text);
-    ctx.fillText(text, rect.left - box.left, rect.top - box.top + metrics.fontBoundingBoxAscent);
-  }
-  const data = ctx.getImageData(0, 0, width, height).data;
-  const alpha = new Uint8ClampedArray(width * height);
-  for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3];
-  return { el, width, height, alpha };
-}
-
 /**
  * The home page's one dot layer: a fixed canvas behind everything, so there is
  * never a seam between sections.
@@ -165,8 +130,6 @@ function buildGlyph(el: HTMLElement): Glyph | null {
  * - `data-dot-dim="0.25"` — a section the field runs through at that
  *   fraction of its strength, easing back to full over a long feather above
  *   and below, so the change never reads as an edge.
- * - `data-dot-glyph` — text the field draws itself, in ordered red dots, as
- *   the element scrolls into view. The element's own text should be invisible.
  *
  * `strength` (0–1) fades the whole field, for pages where it should sit
  * further back than on home. Opaque sections above it simply cover it.
@@ -192,7 +155,6 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     let time = Math.random() * 100;
     let clears: Element[] = [];
     let dims: HTMLElement[] = [];
-    let glyphs: Glyph[] = [];
     let grid = buildGrid(0, 0);
     const trail = createPointerTrail();
     // One range, re-pointed at each clearing element every frame.
@@ -216,9 +178,6 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     const collect = () => {
       clears = Array.from(document.querySelectorAll("[data-dot-clear]"));
       dims = Array.from(document.querySelectorAll<HTMLElement>("[data-dot-dim]"));
-      glyphs = Array.from(document.querySelectorAll<HTMLElement>("[data-dot-glyph]"))
-        .map(buildGlyph)
-        .filter((glyph): glyph is Glyph => glyph !== null);
     };
 
     /**
@@ -282,17 +241,9 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
           return [box.top, box.bottom, Number(el.dataset.dotDim) || 1];
         })
         .filter(([top, bottom, level]) => level < 1 && bottom > -dimFeather && top < height + dimFeather);
-      const activeGlyphs = glyphs
-        .map((glyph) => {
-          const box = glyph.el.getBoundingClientRect();
-          // Assembles as the element rises from the bottom of the screen.
-          const strength = reducedMotion ? 1 : smoothstep(height * 0.98, height * 0.4, box.top);
-          return { ...glyph, left: box.left, top: box.top, strength };
-        })
-        .filter((g) => g.strength > 0 && g.top < height && g.top + g.height > 0);
 
       const { cols, rows, seed, edgeSin, edgeCos, texSin, texCos, rowSin, rowCos } = grid;
-      const [h1, h2, h3, h5, h6, h7, h8, h9, h11] = SEEDS.map((k) => seed[k]);
+      const [h1, h2, h3, h5, h6, h7, h8, h9] = SEEDS.map((k) => seed[k]);
       // The time half of every wave, once per frame.
       const sinA = Math.sin(t * 0.25);
       const cosA = Math.cos(t * 0.25);
@@ -333,23 +284,6 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
           // Alternate rows sit half a cell over — the classic halftone screen.
           const gx = col * CELL + (row % 2 ? CELL / 2 : 0);
           const footerFade = rowShow;
-
-          // Glyphs: letterforms drawn in ordered red, cell by cell.
-          let inGlyph = false;
-          for (const g of activeGlyphs) {
-            const lx = Math.round(gx - g.left);
-            const ly = Math.round(gy - g.top);
-            if (lx < 0 || ly < 0 || lx >= g.width || ly >= g.height) continue;
-            if (g.alpha[ly * g.width + lx] > 128) {
-              inGlyph = true;
-              if (h11[i] < g.strength) {
-                const v = 0.9 * footerFade;
-                red.add(redBucket(v), gx, gy, CELL * 0.44 * Math.pow(v, 0.85));
-              }
-            }
-            break;
-          }
-          if (inGlyph) continue;
 
           const dx = (gx - cx) / stretch;
           const dy = gy - cy;
@@ -403,14 +337,6 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
           }
 
           let clear = footerFade;
-          // Keep the mass out from behind a glyph so the number reads on black.
-          for (const g of activeGlyphs) {
-            const q = Math.hypot(
-              Math.max(g.left - gx, 0, gx - g.left - g.width),
-              Math.max(g.top - gy, 0, gy - g.top - g.height),
-            );
-            clear *= 1 - g.strength * smoothstep(80, 0, q);
-          }
           if (clear < 0.02) continue;
           if (rowPockets.length) {
             // Feathered and a little uneven, so a text pocket never reads as a
@@ -490,11 +416,6 @@ export function DotField({ strength = 1, intro = false }: { strength?: number; i
     resize();
     collect();
     draw();
-    // Glyph masks depend on the web font; rebuild once it has loaded.
-    document.fonts.ready.then(() => {
-      collect();
-      draw();
-    });
     window.addEventListener("resize", onResize);
 
     if (reducedMotion) {

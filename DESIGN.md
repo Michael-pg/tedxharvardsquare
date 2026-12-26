@@ -179,15 +179,17 @@ for the logo only.
 | `SiteFooter` | `components/site/site-footer.tsx` | One row: sign-up (early access + Substack) beside four link columns (Programs, Organization, Follow, Policies). Then Cambridge clock / back to top / ©, the TEDx licence line (required wording), and the lockup at 85% width over `FooterGlow` — a 2D-canvas red halftone that rises from the bottom, hints up toward the links, and swells under the pointer. No divider lines. Render on every page after `</main>`. |
 | `GlassButton` | `components/ui/glass-button.tsx` | Only over the WebGL layer. |
 | `Reveal` / `SplitReveal` | `components/motion/` | Default entrances. |
-| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its number, drawn by the dot field, with the theme and one line of facts. The lineup runs in sets of three, one large portrait and two small, the large one changing sides; on phones it goes edge to edge and the small two sit side by side. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
+| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its theme and one line of facts. The lineup runs in sets of three, one large portrait and two small, the large one changing sides; on phones it goes edge to edge and the small two sit side by side. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
 | `PrintedPortrait` | `components/speakers/` | Speaker portrait that arrives as red halftone and develops into the photo, scrubbed by scroll. Faces are never hidden behind a hover. Not mounted under reduced motion. |
 | `FaqAccordion` | `components/faq/` | Numbered, independent items; an open item's number and question brighten. Closed answers are `inert`. |
 
 Shared patterns:
 
-- **Numbered sections** (editions, questions): a two-digit number (`01`, `02`)
-  in place of tabs or pills. On `/speakers` the dot field draws every edition's number
-  (`data-dot-glyph`, `text-numeral`).
+- **Numbered sections** (questions): a two-digit number (`01`, `02`) in place
+  of tabs or pills. Editions carry no number of their own on `/speakers`.
+- **Never draw numbers in dots.** The owner had the dot-drawn edition numbers
+  removed (2026-12-26) and does not want them back. Dots are texture and
+  portraits, never lettering.
 - **Pill controls** (link chips): `rounded-full border`, selected state
   inverts to `bg-foreground text-background`.
 - **Inline links:** `underline decoration-rule underline-offset-4`, decoration
