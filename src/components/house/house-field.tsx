@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { createPointerTrail } from "@/lib/pointer-trail";
 import { createDotBatch, MIN_FRAME_MS } from "@/lib/dot-batch";
+import { hash, smoothstep } from "@/lib/dot-math";
 
 /** Grid pitch in CSS pixels: the same screen as the home field and the footer glow. */
 const CELL = 10;
@@ -41,15 +42,6 @@ const GATHERINGS = [
 ] as const;
 const COUNT = GATHERINGS.length;
 
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-/** Stable per-cell random in [0, 1). */
-const hash = (i: number, j: number, k: number) => {
-  const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 const SEEDS = [1, 2, 3, 7, 8, 9] as const;
 
 type Grid = { cols: number; rows: number; seed: Record<(typeof SEEDS)[number], Float32Array> };

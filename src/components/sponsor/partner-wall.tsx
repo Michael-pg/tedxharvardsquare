@@ -28,7 +28,7 @@ export function PartnerWall({ partners }: { partners: Partner[] }) {
               alt={logo.alt || `${partner.name} logo`}
               width={Math.round(176 * ratio)}
               height={176}
-              className={`h-9 w-auto max-w-30 object-contain opacity-80 transition-opacity duration-fast group-hover:opacity-100 md:h-11 md:max-w-34 ${
+              className={`h-9 w-auto max-w-30 object-contain opacity-80 transition-opacity duration-hover group-hover:opacity-100 md:h-11 md:max-w-34 ${
                 partner.logoOnDark ? "" : "brightness-0 invert"
               }`}
             />

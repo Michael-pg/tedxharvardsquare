@@ -52,7 +52,16 @@ schema in `src/sanity/schemaTypes/`, and the projection in `src/content/index.ts
 Keep them in step.
 
 **No arbitrary Tailwind values.** `text-[17px]` and `bg-[#333]` are bugs. If the
-ramp in `globals.css` is missing something, add it to the ramp.
+ramp in `globals.css` is missing something, add it to the ramp. `npm run lint`
+rejects them, and direct GSAP imports too.
+
+**Look for the shared piece first.** Photos: `Photo`. Buttons and links:
+`SquareLink`, `TextLink`, `link-underline`. Speaker panel: `useSpeakerDialog`.
+Section space: `py-section`, `pt-chapter`. Dots: `lib/dot-math.ts`. The full list
+is `DESIGN.md` §8.
+
+**Write it down in the same PR.** A new rule, token or shared component goes in
+`DESIGN.md`; an owner decision gets a row in `docs/PROGRESS.md` → Decisions.
 
 **Every animation respects `prefers-reduced-motion`.** Use `useReducedMotion`
 from `@/lib/use-reduced-motion` and skip creating tweens when it returns true.

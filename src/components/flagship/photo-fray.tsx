@@ -6,6 +6,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { createPointerTrail } from "@/lib/pointer-trail";
 import { createDotBatch, MIN_FRAME_MS } from "@/lib/dot-batch";
 import type { Image as ImageContent } from "@/content";
+import { clamp01, hash, sampleUrl, smoothstep } from "@/lib/dot-math";
 
 /** Grid pitch of the print, in CSS pixels: finer than the page's field, so it reads as the photo. */
 const CELL = 7;
@@ -22,19 +23,6 @@ const RED = [
   "rgb(235, 0, 40)",
 ];
 const GREY = ["rgba(133, 133, 143, 0.14)", "rgba(150, 150, 160, 0.3)", "rgba(190, 190, 198, 0.5)"];
-
-const clamp01 = (x: number) => Math.min(Math.max(x, 0), 1);
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = clamp01((x - edge0) / (edge1 - edge0));
-  return t * t * (3 - 2 * t);
-};
-const hash = (i: number, j: number, k: number) => {
-  const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-
-/** A small copy of the photo to sample. Sanity's CDN resizes and allows CORS. */
-const sampleUrl = (src: string) => (src.startsWith("https://cdn.sanity.io/") ? `${src}?w=480&fm=jpg&q=70` : src);
 
 /** The strip's dots, worked out once per size so a frame allocates nothing. */
 type Print = {

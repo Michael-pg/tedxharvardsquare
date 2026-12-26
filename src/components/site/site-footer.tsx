@@ -16,14 +16,14 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 function FooterLink({ label, href }: NavItem) {
   const className =
-    "group inline-flex items-center gap-1 text-lead text-ink-300 transition-colors duration-fast hover:text-foreground";
+    "group inline-flex items-center gap-1 text-lead text-ink-300 transition-colors duration-hover hover:text-foreground";
   if (isExternal(href)) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {label}
         <ArrowUpRight
           aria-hidden="true"
-          className="size-4 text-muted transition-transform duration-fast ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+          className="size-4 text-muted transition-transform duration-hover ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
         />
         <span className="sr-only">(opens in a new tab)</span>
       </a>
@@ -133,7 +133,7 @@ export async function SiteFooter() {
               href="https://www.michaelperezgelinas.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-foreground hover:decoration-brand"
+              className="link-underline decoration-ink-600 hover:text-foreground"
             >
               mpg.design
               <span className="sr-only"> (opens in a new tab)</span>
@@ -147,7 +147,7 @@ export async function SiteFooter() {
             href={TEDX_PROGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-foreground hover:decoration-brand"
+            className="link-underline decoration-ink-600 hover:text-foreground"
           >
             TEDx
           </a>{" "}

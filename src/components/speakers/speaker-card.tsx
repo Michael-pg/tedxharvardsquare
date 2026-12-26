@@ -68,7 +68,7 @@ export function SpeakerCard({
           {speaker.name}
         </h3>
         {line ? (
-          <p className="mt-2 text-small text-pretty text-ink-300 transition-colors duration-fast group-hover:text-foreground md:text-body">
+          <p className="mt-2 text-small text-pretty text-ink-300 transition-colors duration-hover group-hover:text-foreground md:text-body">
             {line}
           </p>
         ) : null}

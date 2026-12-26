@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { HalftonePhoto } from "@/components/home/halftone-photo";
 import type { Image as ImageContent } from "@/content";
+import { PHOTO_FOCUS, objectPosition } from "@/lib/object-position";
 
 /** Tailwind's `lg`. */
 const DESKTOP = "(min-width: 64rem)";
@@ -23,7 +24,7 @@ const DESKTOP = "(min-width: 64rem)";
 export function VenueBackdrop({ image }: { image: ImageContent }) {
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  const focus = image.focus ?? { x: 0.5, y: 0.5 };
+  const focus = image.focus ?? PHOTO_FOCUS;
 
   useGSAP(
     () => {
@@ -71,7 +72,7 @@ export function VenueBackdrop({ image }: { image: ImageContent }) {
           alt={image.alt}
           fill
           sizes="100vw"
-          style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+          style={{ objectPosition: objectPosition(focus) }}
           className="object-cover"
         />
       </div>

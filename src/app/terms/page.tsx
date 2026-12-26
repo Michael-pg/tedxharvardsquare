@@ -32,7 +32,7 @@ export default async function TermsPage() {
           By doing either, you agree to them. Our{" "}
           <Link
             href="/privacy"
-            className="text-foreground underline decoration-rule underline-offset-4 transition-colors hover:decoration-brand"
+            className="text-foreground link-underline"
           >
             Privacy Policy
           </Link>{" "}

@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { createPointerTrail } from "@/lib/pointer-trail";
 import { createDotBatch } from "@/lib/dot-batch";
 import type { Image as ImageContent } from "@/content";
+import { hash, smoothstep } from "@/lib/dot-math";
 
 /** Screen pitch of the trail, in CSS pixels. */
 const CELL = 9;
@@ -21,16 +22,6 @@ const BUCKETS = [
   "rgb(235, 0, 40)",
   "rgb(255, 107, 127)",
 ];
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-const hash = (i: number, j: number, k: number) => {
-  const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 /**
  * Samples the photo's brightness at the trail's resolution, so bright areas
@@ -176,7 +167,7 @@ export function PixelPhoto({
         alt={image.alt}
         fill
         sizes={sizes}
-        className="object-cover grayscale transition-[filter] duration-slow ease-out-quart group-hover:grayscale-50"
+        className="object-cover grayscale transition-[filter] duration-hover ease-out-quart group-hover:grayscale-50"
       />
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
     </div>

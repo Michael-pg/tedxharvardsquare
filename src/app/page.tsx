@@ -118,7 +118,7 @@ export default async function Home() {
         </HomeIntro>
 
         {/* The motto, lit word by word as it scrolls through. */}
-        <section aria-label="What we believe" className="px-6 py-24 md:py-40">
+        <section aria-label="What we believe" className="px-6 py-section">
           <Motto lines={lines} coda={coda} />
         </section>
 
@@ -138,7 +138,7 @@ export default async function Home() {
               on desktop, breaking the run of left-aligned text. */}
           {edition && (
             <section
-              className="grid grid-cols-4 items-center gap-x-6 gap-y-12 px-6 py-24 md:grid-cols-12 md:py-40">
+              className="grid grid-cols-4 items-center gap-x-6 gap-y-12 px-6 py-section md:grid-cols-12">
               <div
                 data-dot-clear
                 className="col-span-4 flex flex-col items-start gap-6 md:col-span-5 md:col-start-8 md:row-start-1">
@@ -179,7 +179,7 @@ export default async function Home() {
 
           {/* Past talks: an archive to watch, dated, so it never reads as the next lineup. */}
           {featuredTalks.length > 0 && (
-            <section className="grid grid-cols-4 gap-x-6 gap-y-12 px-6 py-24 md:grid-cols-12 md:py-40">
+            <section className="grid grid-cols-4 gap-x-6 gap-y-12 px-6 py-section md:grid-cols-12">
               <div data-dot-clear className="col-span-4 flex flex-col items-start gap-6 md:col-span-5">
                 <Reveal as="h2" className="text-display font-medium text-balance">
                   {copy.talksHeading}
@@ -206,7 +206,7 @@ export default async function Home() {
           aria-labelledby="what-is-tedx"
           // Plain black: the dot field fades out above it and the footer's glow picks up below.
           data-dot-stop
-          className="grid grid-cols-4 gap-x-6 gap-y-8 px-6 pt-12 pb-24 md:grid-cols-12 md:pt-24 md:pb-40">
+          className="grid grid-cols-4 gap-x-6 gap-y-8 px-6 pt-12 pb-section md:grid-cols-12 md:pt-24">
           <Reveal as="h2" className="col-span-4 text-title font-medium md:col-span-4">
             <span id="what-is-tedx" data-dot-clear>
               What is TEDx?

@@ -27,7 +27,7 @@ export function PastTalks({ speakers }: { speakers: SpeakerWithTalk[] }) {
                   alt=""
                   fill
                   sizes="(min-width: 768px) 224px, 128px"
-                  className="object-cover grayscale transition-[filter] duration-slow group-hover:grayscale-0 group-focus-visible:grayscale-0"
+                  className="object-cover grayscale transition-[filter] duration-hover group-hover:grayscale-0 group-focus-visible:grayscale-0"
                 />
               </span>
             )}
@@ -38,9 +38,9 @@ export function PastTalks({ speakers }: { speakers: SpeakerWithTalk[] }) {
               </span>
             </span>
             {external ? (
-              <Play aria-hidden="true" className="size-4 shrink-0 text-muted transition-colors duration-fast group-hover:text-foreground group-focus-visible:text-foreground" />
+              <Play aria-hidden="true" className="size-4 shrink-0 text-muted transition-colors duration-hover group-hover:text-foreground group-focus-visible:text-foreground" />
             ) : (
-              <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted transition-colors duration-fast group-hover:text-foreground group-focus-visible:text-foreground" />
+              <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted transition-colors duration-hover group-hover:text-foreground group-focus-visible:text-foreground" />
             )}
           </>
         );

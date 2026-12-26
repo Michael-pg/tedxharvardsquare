@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { PhotoFray } from "@/components/flagship/photo-fray";
 import type { FlagshipPageCopy } from "@/content/types";
 import { cn } from "@/lib/utils";
+import { objectPosition } from "@/lib/object-position";
 
 type Reason = FlagshipPageCopy["reasons"][number];
 
@@ -25,7 +26,6 @@ const ROW = [
 
 /** A reason's photograph, on its own: the title is set with the text. */
 function ReasonPhoto({ reason, className, fray }: { reason: Reason; className: string; fray: string }) {
-  const focus = reason.image?.focus ?? { x: 0.5, y: 0.5 };
   return (
     <figure data-tile="photo" className={cn("col-span-4 md:col-span-7 md:row-start-1", className)}>
       <div data-frame className={cn("relative aspect-3/2 overflow-hidden bg-ink-900", fray)}>
@@ -37,7 +37,7 @@ function ReasonPhoto({ reason, className, fray }: { reason: Reason; className: s
               alt={reason.image.alt}
               fill
               sizes="(min-width: 768px) 58vw, 100vw"
-              style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+              style={{ objectPosition: objectPosition(reason.image.focus) }}
               className="object-cover"
             />
           </div>

@@ -317,7 +317,7 @@ export function Nav({
           height={701}
           priority
           className={cn(
-            "h-10 w-auto transition-opacity duration-fast clip-lockup-wordmark motion-reduce:transition-none md:h-12",
+            "h-10 w-auto transition-opacity duration-hover clip-lockup-wordmark motion-reduce:transition-none md:h-12",
             lockupAway && "max-md:opacity-0",
           )}
         />
@@ -338,7 +338,7 @@ export function Nav({
           href="/"
           onClick={close}
           className={cn(
-            "pointer-events-auto relative block shrink-0 transition-opacity duration-fast motion-reduce:transition-none",
+            "pointer-events-auto relative block shrink-0 transition-opacity duration-hover motion-reduce:transition-none",
             lockupAway && "max-md:pointer-events-none max-md:opacity-0 max-md:focus-visible:opacity-100",
           )}
           aria-label="TEDxHarvardSquare home"
@@ -356,7 +356,7 @@ export function Nav({
         <nav
           aria-label="Primary"
           className={cn(
-            "pointer-events-auto flex h-11 items-stretch border transition-colors duration-300",
+            "pointer-events-auto flex h-11 items-stretch border transition-colors duration-fast",
             // With the menu open the box dissolves, leaving only the close button.
             open
               ? "border-transparent bg-transparent"
@@ -368,7 +368,7 @@ export function Nav({
           <ul
             inert={open}
             className={cn(
-              "hidden items-stretch transition-opacity duration-300 md:flex",
+              "hidden items-stretch transition-opacity duration-fast md:flex",
               open && "opacity-0",
             )}
           >
@@ -460,7 +460,7 @@ export function Nav({
                     <span
                       data-menu-line
                       className={cn(
-                        "flex items-center justify-between gap-6 py-3 text-display font-medium transition-colors duration-300 md:py-4",
+                        "flex items-center justify-between gap-6 py-3 text-display font-medium transition-colors duration-fast md:py-4",
                         active === null && "text-ink-200",
                         active === item.image && "text-foreground",
                         active !== null && active !== item.image && "text-muted",
@@ -470,7 +470,7 @@ export function Nav({
                       <ArrowRight
                         aria-hidden="true"
                         strokeWidth={1.5}
-                        className="size-6 shrink-0 text-muted transition-[color,transform] duration-300 ease-out-quart group-hover:translate-x-1 group-hover:text-brand md:size-8"
+                        className="size-6 shrink-0 text-muted transition-[color,transform] duration-fast ease-out-quart group-hover:translate-x-1 group-hover:text-brand md:size-8"
                       />
                     </span>
                   </Link>

@@ -1,3 +1,5 @@
+import { smoothstep } from "@/lib/dot-math";
+
 /**
  * The site's one pointer effect: a tapering trail, like a comet's tail, that
  * every dot surface reads from instead of drawing its own orb. The pointer
@@ -8,11 +10,6 @@
  * the trail only stores and decays them. Call `step` once a frame and
  * `sample` per dot.
  */
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
-  return t * t * (3 - 2 * t);
-};
 
 type Point = { x: number; y: number; life: number };
 

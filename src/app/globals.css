@@ -86,15 +86,23 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quad: cubic-bezier(0.45, 0, 0.55, 1);
 
-  --duration-fast: 300ms;
-  --duration-base: 600ms;
-  --duration-slow: 1200ms;
+  /* `duration-hover` and so on. The `--transition-duration` name is what makes
+     Tailwind generate the classes. */
+  --transition-duration-hover: 150ms;
+  --transition-duration-fast: 300ms;
+  --transition-duration-base: 600ms;
+  --transition-duration-slow: 1200ms;
 
   /* —— Sizes ————————————————————————————————————————————————————————— */
 
   /* Dialogs hold one fixed height (less on short screens), so every item
      opens into the same frame and long content scrolls inside it. */
   --spacing-dialog: 44rem;
+
+  /* The space around a section (`py-section`), and the longer pause before a
+     new chapter on Flagship (`pt-chapter`). Both grow from `md`, below. */
+  --spacing-section: 6rem;
+  --spacing-chapter: 11rem;
 
   /* —— Aspect ratios ————————————————————————————————————————————————— */
 
@@ -107,6 +115,13 @@
   --color-foreground: var(--color-ink-50);
   --color-muted: var(--color-ink-400);
   --color-rule: var(--color-ink-700);
+}
+
+@media (width >= 48rem) {
+  :root {
+    --spacing-section: 10rem;
+    --spacing-chapter: 18rem;
+  }
 }
 
 /* ==========================================================================
@@ -162,7 +177,9 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Zero, not nearly zero: any duration at all makes `transition: all`, the
+       default, run on every element, so sizes measured in JS come out stale. */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 
@@ -223,11 +240,17 @@ body {
     text-decoration: underline;
     text-decoration-color: var(--color-rule);
     text-underline-offset: 4px;
-    transition: text-decoration-color var(--duration-fast);
+    transition: text-decoration-color var(--transition-duration-fast);
   }
   .prose a:hover {
     text-decoration-color: var(--color-brand);
   }
+}
+
+/* A link inside running text or beside a button: a quiet underline that turns
+   red. Add `decoration-ink-500` or `-600` where it needs to stand out more. */
+@utility link-underline {
+  @apply underline decoration-rule underline-offset-4 transition-colors duration-hover hover:decoration-brand;
 }
 
 /* Feathers an element's four edges to nothing, so a photo has no frame. */
@@ -238,7 +261,6 @@ body {
   mask-composite: intersect;
 }
 
-/* The lockup's two halves: the red "TEDx" above, the "Harvard Square" wordmark below. */
 /* The Day's photos fade out along the edge facing their text, where
    `PhotoFray` carries them on in halftone. Keep the 66% in step with its STRIP. */
 @utility mask-fray-r {
@@ -248,6 +270,7 @@ body {
   mask-image: linear-gradient(to left, #000 66%, transparent);
 }
 
+/* The lockup's two halves: the red "TEDx" above, the "Harvard Square" wordmark below. */
 @utility clip-lockup-mark {
   clip-path: inset(0 0 50% 0);
 }

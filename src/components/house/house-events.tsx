@@ -73,7 +73,7 @@ export function HouseEvents({
                 <span className="hidden sm:inline">{rsvpLabel}</span>
                 <ArrowUpRight
                   aria-hidden="true"
-                  className="size-4 transition-transform duration-fast ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="size-4 transition-transform duration-hover ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </span>
             )}
@@ -87,7 +87,7 @@ export function HouseEvents({
                 href={event.registrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${className} transition-colors duration-fast hover:bg-ink-900`}
+                className={`${className} transition-colors duration-hover hover:bg-ink-900`}
               >
                 {content}
                 <span className="sr-only">{`(RSVP for ${fullDateFormat.format(date)}, opens in a new tab)`}</span>

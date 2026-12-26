@@ -6,6 +6,8 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { createPointerTrail } from "@/lib/pointer-trail";
 import { createDotBatch } from "@/lib/dot-batch";
 import type { Image as ImageContent } from "@/content";
+import { hash, sampleUrl, smoothstep } from "@/lib/dot-math";
+import { PHOTO_FOCUS } from "@/lib/object-position";
 
 /** Brightness buckets, as in the footer glow: a frame is a few filled paths. */
 const BUCKETS = [
@@ -19,20 +21,6 @@ const BUCKETS = [
 
 /** A scattered print never lines up completely: order, not stillness. */
 const SETTLED_DISORDER = 0.2;
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-const hash = (i: number, j: number) => {
-  const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-
-/** A small copy of the photo to sample. Sanity's CDN resizes and allows CORS. */
-const sampleUrl = (src: string) =>
-  src.startsWith("https://cdn.sanity.io/") ? `${src}?w=480&fm=jpg&q=70` : src;
 
 type Focus = { x: number; y: number };
 
@@ -73,7 +61,7 @@ export function HalftonePhoto({
   className,
   cell: cellSize,
   blur = 0,
-  focus = { x: 0.5, y: 0.5 },
+  focus = PHOTO_FOCUS,
   ratio: ratioOverride,
   scatter = 0,
   exposure = 1,

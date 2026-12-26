@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { createPointerTrail } from "@/lib/pointer-trail";
 import { createDotBatch, MIN_FRAME_MS } from "@/lib/dot-batch";
+import { smoothstep } from "@/lib/dot-math";
 
 /** Grid pitch in CSS pixels. Tight enough to read as a tone, not as dots. */
 const CELL = 9;
@@ -22,11 +23,6 @@ const BUCKETS = [
   "rgb(235, 0, 40)",
   "rgb(255, 107, 127)",
 ];
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
-  return t * t * (3 - 2 * t);
-};
 
 /**
  * The red halftone glow that rises behind the footer lockup — the hero's pixel

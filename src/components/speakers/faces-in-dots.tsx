@@ -5,6 +5,7 @@ import { HalftonePhoto } from "@/components/home/halftone-photo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import type { Image as ImageContent } from "@/content";
+import { PORTRAIT_FOCUS } from "@/lib/object-position";
 
 /** How long each face holds before the next prints over it. */
 const HOLD_MS = 2800;
@@ -39,11 +40,11 @@ export function FacesInDots({ images, className }: { images: ImageContent[]; cla
           image && (
             <div
               key={t}
-              className={cn("absolute inset-0 transition-opacity duration-(--duration-slow) ease-in-out-quad", t === turn ? "opacity-100" : "opacity-0")}
+              className={cn("absolute inset-0 transition-opacity duration-slow ease-in-out-quad", t === turn ? "opacity-100" : "opacity-0")}
             >
               <HalftonePhoto
                 image={{ ...image, alt: "" }}
-                focus={image.focus ?? { x: 0.5, y: 0.3 }}
+                focus={image.focus ?? PORTRAIT_FOCUS}
                 cell={12}
                 blur={0.6}
                 corner

@@ -67,9 +67,9 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
       <main id="main" className="px-6 pt-40 pb-32 md:pt-56">
         <Link
           href="/speakers"
-          className="group mb-16 inline-flex min-h-6 items-center gap-2 text-small text-muted transition-colors duration-fast hover:text-foreground md:mb-24"
+          className="group mb-16 inline-flex min-h-6 items-center gap-2 text-small text-muted transition-colors duration-hover hover:text-foreground md:mb-24"
         >
-          <ArrowLeft aria-hidden className="size-4 transition-transform duration-fast group-hover:-translate-x-0.5" />
+          <ArrowLeft aria-hidden className="size-4 transition-transform duration-hover group-hover:-translate-x-0.5" />
           {copy.backLabel}
         </Link>
 
@@ -143,7 +143,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
                 <li key={other.slug}>
                   <Link
                     href={`/speakers/${other.slug}`}
-                    className="text-lead text-ink-300 transition-colors duration-fast hover:text-foreground"
+                    className="text-lead text-ink-300 transition-colors duration-hover hover:text-foreground"
                   >
                     {other.name}
                   </Link>

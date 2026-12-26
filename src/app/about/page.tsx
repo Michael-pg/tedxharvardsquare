@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PhotoHero } from "@/components/site/photo-hero";
@@ -14,6 +13,8 @@ import {
 } from "@/content/tedx";
 import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
+import { Photo } from "@/components/ui/photo";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("aboutPage");
@@ -23,9 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/about",
   });
 }
-
-const focusOf = (image: ImageContent) =>
-  `${(image.focus?.x ?? 0.5) * 100}% ${(image.focus?.y ?? 0.5) * 100}%`;
 
 /** Gallery columns by photo count, so two or three photos still fill the row. */
 const GALLERY_COLUMNS = [
@@ -67,28 +65,21 @@ export default async function AboutPage() {
           {gallery.length >= 2 && (
             <Reveal
               stagger
-              className={`mb-24 grid grid-cols-2 gap-x-6 gap-y-6 md:mb-40 ${GALLERY_COLUMNS[gallery.length]}`}
+              className={`mb-section grid grid-cols-2 gap-x-6 gap-y-6 ${GALLERY_COLUMNS[gallery.length]}`}
             >
               {gallery.map((image, i) => (
-                <div
+                <Photo
                   key={image.src}
-                  className={`relative overflow-hidden bg-ink-900 ${i % 2 === 0 ? "aspect-4/5" : "mt-12 aspect-4/5 md:mt-24"}`}
-                >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    sizes="(min-width: 768px) 25vw, 50vw"
-                    style={{ objectPosition: focusOf(image) }}
-                    className="object-cover"
-                  />
-                </div>
+                  image={image}
+                  className={cn("aspect-4/5", i % 2 === 1 && "mt-12 md:mt-24")}
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                />
               ))}
             </Reveal>
           )}
 
           {people.length > 0 && (
-            <section aria-labelledby="about-team" className="mb-24 md:mb-40">
+            <section aria-labelledby="about-team" className="mb-section">
               <Reveal
                 as="h2"
                 className="max-w-4xl text-title font-medium text-balance"

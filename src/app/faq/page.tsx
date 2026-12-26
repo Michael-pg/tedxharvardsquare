@@ -45,7 +45,7 @@ export default async function FaqPage() {
               </SquareLink>
               <a
                 href={mailto}
-                className="text-small text-muted underline decoration-rule underline-offset-4 transition-colors hover:text-foreground hover:decoration-brand"
+                className="max-w-full text-small wrap-anywhere text-muted link-underline hover:text-foreground"
               >
                 {site.contactEmail}
               </a>
