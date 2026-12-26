@@ -2,14 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
+import { cn } from "@/lib/utils";
 import type { Image as ContentImage } from "@/content/types";
 
 export type Connection = { title: string; href: string };
 
 /**
- * The people in the room: a heading, then the ways to stay connected as large
- * rows (type and an arrow, a line between them, no blurbs). The edition's audience photograph sits
- * beside it when there is one.
+ * The people in the room: a heading, their photograph running off the left
+ * edge, then the ways to stay connected as large rows (type and an arrow, a
+ * line between them, no blurbs). Phones read in that order, so the photo sits
+ * inside the section instead of opening it as the venue's does.
  */
 export function Connections({
   heading,
@@ -22,27 +24,26 @@ export function Connections({
 }) {
   const focus = image?.focus ?? { x: 0.5, y: 0.5 };
   return (
-    <div className="grid grid-cols-4 items-center gap-x-6 gap-y-14 md:grid-cols-12">
+    <div className="grid grid-cols-4 gap-x-6 gap-y-10 md:grid-cols-12">
+      <Reveal as="h2" className={cn("col-span-4 text-display font-medium text-balance", image ? "md:col-span-6 md:col-start-7 md:self-end" : "md:col-span-9")}>
+        <span id="connections-title" data-dot-clear>{heading}</span>
+      </Reveal>
       {image && (
-        <Reveal className="col-span-4 md:col-span-5">
+        <Reveal className="col-span-4 -ml-6 md:col-span-5 md:col-start-1 md:row-span-2 md:row-start-1">
           <div className="relative aspect-4/5 overflow-hidden bg-ink-900">
             <Image
               src={image.src}
               alt={image.alt}
               fill
-              sizes="(min-width: 768px) 40vw, 100vw"
+              sizes="(min-width: 768px) 42vw, 100vw"
               style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
               className="object-cover"
             />
           </div>
         </Reveal>
       )}
-      <div className={image ? "col-span-4 flex flex-col gap-10 md:col-span-6 md:col-start-7" : "col-span-4 flex flex-col gap-10 md:col-span-9"}>
-        <Reveal as="h2" className="text-display font-medium text-balance">
-          <span id="connections-title" data-dot-clear>{heading}</span>
-        </Reveal>
-        {links.length > 0 && (
-          <Reveal as="ul" stagger className="divide-y divide-rule">
+      {links.length > 0 && (
+          <Reveal as="ul" stagger className={cn("col-span-4 divide-y divide-rule", image ? "md:col-span-6 md:col-start-7" : "md:col-span-9")}>
             {links.map((link) => {
               const external = /^https?:\/\//.test(link.href);
               const Arrow = external ? ArrowUpRight : ArrowRight;
@@ -63,8 +64,7 @@ export function Connections({
               );
             })}
           </Reveal>
-        )}
-      </div>
+      )}
     </div>
   );
 }

@@ -53,7 +53,7 @@ const toRow = (edition: PastEdition): PastEditionRow => ({
   number: edition.number,
   year: edition.year,
   title: edition.theme ?? `Edition ${edition.number}`,
-  when: edition.date ? longDate.format(new Date(edition.date)) : undefined,
+  when: edition.date ? dayMonth.format(new Date(edition.date)) : undefined,
   where: edition.venue ? `${edition.venue.name}, ${edition.venue.city}` : undefined,
   recap: edition.recap,
   figures: [
@@ -62,7 +62,6 @@ const toRow = (edition: PastEdition): PastEditionRow => ({
     edition.soldOut && "sold out",
   ].filter((figure): figure is string => Boolean(figure)),
   href: `/speakers#edition-${edition.number}`,
-  image: edition.poster ?? edition.still,
 });
 
 /**
@@ -149,10 +148,10 @@ export default async function FlagshipPage() {
           action={joinHref ? { label: joinLabel, href: joinHref } : undefined}
         />
 
-        {/* The day: the three reasons, each built its own way. The dots
-            cross the space between them and rest at Speakers. */}
+        {/* The day: the reasons as photos, a paragraph each. The hero's dot
+            field carries on behind it, quieter, and rests at Speakers. */}
         {copy && copy.reasons.length > 0 && (
-          <section aria-label="The day" className="pt-24 pb-24 md:pt-40 md:pb-40">
+          <section data-dot-scene="recede" aria-label="The day" className="px-6 pt-16 pb-20 md:pt-24 md:pb-32">
             <TheDay reasons={copy.reasons} />
           </section>
         )}
@@ -205,8 +204,8 @@ export default async function FlagshipPage() {
 
         {/* Every Flagship so far, a row each: proof, just before the ask. */}
         {pastEditions.length > 0 && (
-          <section id="editions" data-dot-scene="drift" aria-labelledby="editions-title" className="scroll-mt-16 px-6 py-20 md:py-32">
-            <Reveal as="h2" className="mb-10 text-display font-medium md:mb-14">
+          <section id="editions" data-dot-scene="drift" aria-labelledby="editions-title" className="px-6 pt-32 md:-scroll-mt-40 md:pt-72">
+            <Reveal as="h2" className="mb-12 text-title font-medium md:mb-20">
               <span id="editions-title" data-dot-clear>{words.editionsHeading}</span>
             </Reveal>
             <EditionList editions={pastEditions.map(toRow)} watchLabel={words.watchTalksLabel} />
@@ -214,7 +213,7 @@ export default async function FlagshipPage() {
         )}
 
         {/* The people in the room, and the ways to stay among them. */}
-        <section data-dot-scene="gather" aria-labelledby="connections-title" className="px-6 pt-4 pb-24 md:pt-8 md:pb-40">
+        <section data-dot-scene="gather" aria-labelledby="connections-title" className="px-6 pt-44 pb-24 md:pt-72 md:pb-40">
           <Connections
             heading={words.connectionsHeading}
             image={copy?.audienceImage}
