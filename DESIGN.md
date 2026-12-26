@@ -107,7 +107,8 @@ for the logo only.
 | `text-label` | 12px, +0.12em, uppercase | Legal pages' date line only. Never job titles or labels around a name. |
 
 - Weights: `font-medium` for headings, regular for everything else. No bold
-  body copy, no italics except in quoted titles.
+  body copy, no italics except in quoted titles. One exception, by the owner: the date and
+  venue at the top of Flagship, small and `font-bold`.
 - One `h1` per page. Headings use `text-balance`.
 - Prose measure ≤ ~70 characters (`max-w-3xl`).
 - **No arbitrary values** (`text-[17px]`). Missing a size? Add it to the ramp.

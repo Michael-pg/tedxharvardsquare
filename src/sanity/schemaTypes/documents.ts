@@ -338,7 +338,7 @@ export const edition = defineType({
       type: "array",
       group: "page",
       description:
-        "The three reasons to come, in the grid straight after the theme statement: each a photo with its title beneath. Three exactly. The body is not shown on the page.",
+        "The three reasons to come, in the grid straight after the theme statement: each a photo with its title and one paragraph. Three exactly.",
       of: [
         defineArrayMember({
           type: "object",
@@ -355,6 +355,8 @@ export const edition = defineType({
     }),
     defineField({
       name: "audience",
+      // Not shown since each reason became one paragraph (2026-12-26); kept so the content survives.
+      hidden: true,
       title: "Who's in the room",
       type: "text",
       rows: 2,

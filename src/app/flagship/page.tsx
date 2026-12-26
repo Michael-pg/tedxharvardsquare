@@ -49,23 +49,6 @@ const roughly = (n: number) => {
   return n < hundred ? `Nearly ${hundred}` : `Over ${hundred}`;
 };
 
-const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-
-/**
- * How the last Flagship went, for the grid, in the past tense so it never
- * reads as this edition: "Nearly 400" / "in the room at Arrow Street Arts
- * last February. It sold out."
- */
-const lastTime = (edition?: PastEdition) => {
-  if (!edition || (!edition.soldOut && !edition.attendance)) return undefined;
-  const when = edition.date ? `in ${monthYear.format(new Date(edition.date))}` : `in ${edition.year}`;
-  const at = edition.venue ? ` at ${edition.venue.name}` : "";
-  const soldOut = edition.soldOut ? " It sold out." : "";
-  return edition.attendance
-    ? { headline: roughly(edition.attendance), line: `in the room${at} ${when}.${soldOut}` }
-    : { headline: `Edition ${edition.number}`, line: `sold out${at} ${when}.` };
-};
-
 /** A past edition, written out for "Over the years". */
 const toRow = (edition: PastEdition): PastEditionRow => ({
   number: edition.number,
@@ -86,7 +69,7 @@ const toRow = (edition: PastEdition): PastEditionRow => ({
 /**
  * Flagship: the annual conference, led by the current edition. The poster
  * (name, theme, date, venue); the day (the reasons to come as photos, each
- * with a fact); the lineup; the topics as a moving band; the venue with the
+ * with one paragraph); the lineup; the topics as a moving band; the venue with the
  * ticket ask; past editions; the people in the room. Kept short above Speakers so the lineup sits
  * near the top once announced. The content comes from the edition in Studio,
  * and any part left empty is simply not shown; the headings and buttons from
@@ -165,20 +148,11 @@ export default async function FlagshipPage() {
           action={joinHref ? { label: joinLabel, href: joinHref } : undefined}
         />
 
-        {/* The day: the reasons as photos, each with a fact. The hero's dot
+        {/* The day: the reasons as photos, a paragraph each. The hero's dot
             field carries on behind it, quieter, and stops at Speakers. */}
         {copy && copy.reasons.length > 0 && (
           <section data-dot-dim="0.35" aria-label="The day" className="px-6 pt-16 pb-20 md:pt-24 md:pb-32">
-            <TheDay
-              reasons={copy.reasons}
-              audience={copy.audience}
-              when={date ? longDate.format(date) : copy.month}
-              where={[venueKnown ? edition?.venue?.name : undefined, edition?.venue?.city].filter(
-                (line): line is string => Boolean(line),
-              )}
-              proof={lastTime(pastEditions[0])}
-              action={joinHref ? { label: joinLabel, href: joinHref } : undefined}
-            />
+            <TheDay reasons={copy.reasons} />
           </section>
         )}
 
