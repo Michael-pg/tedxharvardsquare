@@ -149,10 +149,10 @@ export default async function FlagshipPage() {
           action={joinHref ? { label: joinLabel, href: joinHref } : undefined}
         />
 
-        {/* The day: the reasons as photos, a paragraph each. The hero's dot
-            field carries on behind it, quieter, and rests at Speakers. */}
+        {/* The day: the three reasons, each built its own way. The dots
+            cross the space between them and rest at Speakers. */}
         {copy && copy.reasons.length > 0 && (
-          <section data-dot-scene="recede" aria-label="The day" className="px-6 pt-16 pb-20 md:pt-24 md:pb-32">
+          <section aria-label="The day" className="pt-24 pb-24 md:pt-40 md:pb-40">
             <TheDay reasons={copy.reasons} />
           </section>
         )}

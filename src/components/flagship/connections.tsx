@@ -1,15 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
+import { HalftonePhoto } from "@/components/home/halftone-photo";
 import type { Image as ContentImage } from "@/content/types";
 
 export type Connection = { title: string; href: string };
 
 /**
  * The people in the room: a heading, then the ways to stay connected as large
- * rows (type and an arrow, a line between them, no blurbs). The edition's audience photograph sits
- * beside it when there is one.
+ * rows (type and an arrow, a line between them, no blurbs). The edition's
+ * audience sits beside it, printed in the page's own red dots: the field that
+ * came apart up the page has gathered into people.
  */
 export function Connections({
   heading,
@@ -24,20 +25,11 @@ export function Connections({
   return (
     <div className="grid grid-cols-4 items-center gap-x-6 gap-y-14 md:grid-cols-12">
       {image && (
-        <Reveal className="col-span-4 md:col-span-5">
-          <div className="relative aspect-4/5 overflow-hidden bg-ink-900">
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              sizes="(min-width: 768px) 40vw, 100vw"
-              style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
-              className="object-cover"
-            />
-          </div>
-        </Reveal>
+        <div className="col-span-4 -mx-6 md:col-span-6 md:mr-0">
+          <HalftonePhoto image={image} focus={focus} ratio={1} cell={5} exposure={1.25} pointer={false} />
+        </div>
       )}
-      <div className={image ? "col-span-4 flex flex-col gap-10 md:col-span-6 md:col-start-7" : "col-span-4 flex flex-col gap-10 md:col-span-9"}>
+      <div className={image ? "col-span-4 flex flex-col gap-10 md:col-span-5 md:col-start-8" : "col-span-4 flex flex-col gap-10 md:col-span-9"}>
         <Reveal as="h2" className="text-display font-medium text-balance">
           <span id="connections-title" data-dot-clear>{heading}</span>
         </Reveal>

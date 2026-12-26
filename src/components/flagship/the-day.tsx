@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { gsap, useGSAP, ScrollTrigger, timing } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { PhotoFray } from "@/components/flagship/photo-fray";
@@ -10,65 +10,115 @@ import { cn } from "@/lib/utils";
 
 type Reason = FlagshipPageCopy["reasons"][number];
 
-/**
- * From `md` up each reason is one row of the 12-column grid: the photo takes
- * seven columns, one is left empty, and the text takes the last four. Rows
- * alternate which side the photo is on, and the text is centred against the
- * photo so the pair reads as one unit with equal space above and below.
- * Phones stack photo, then text.
- */
-const ROW = [
-  { photo: "md:col-start-1", text: "md:col-start-9", photoSide: "left" as const, fray: "md:mask-fray-r" },
-  { photo: "md:col-start-6", text: "md:col-start-1", photoSide: "right" as const, fray: "md:mask-fray-l" },
-  { photo: "md:col-start-1", text: "md:col-start-9", photoSide: "left" as const, fray: "md:mask-fray-r" },
-];
-
-/** A reason's photograph, on its own: the title is set with the text. */
-function ReasonPhoto({ reason, className, fray }: { reason: Reason; className: string; fray: string }) {
-  const focus = reason.image?.focus ?? { x: 0.5, y: 0.5 };
+/** The photo inside its frame. The motion below finds it by its data attributes. */
+function Photo({ reason, className, sizes, heads = false }: {
+  reason: Reason;
+  className: string;
+  sizes: string;
+  /** A wide crop of a crowd: hold above the middle so faces and tables both stay in. */
+  heads?: boolean;
+}) {
+  const { x, y } = reason.image?.focus ?? { x: 0.5, y: 0.5 };
+  const focus = { x, y: heads ? Math.min(y, 0.45) : y };
   return (
-    <figure data-tile="photo" className={cn("col-span-4 md:col-span-7 md:row-start-1", className)}>
-      <div data-frame className={cn("relative aspect-3/2 overflow-hidden bg-ink-900", fray)}>
-        {reason.image && (
-          <div data-drift className="absolute inset-0">
-            <Image
-              data-photo
-              src={reason.image.src}
-              alt={reason.image.alt}
-              fill
-              sizes="(min-width: 768px) 58vw, 100vw"
-              style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
-              className="object-cover"
-            />
-          </div>
-        )}
-      </div>
-    </figure>
+    <div data-frame className={cn("relative overflow-hidden bg-ink-900", className)}>
+      {reason.image && (
+        <div data-drift className="absolute inset-0">
+          <Image
+            data-photo
+            src={reason.image.src}
+            alt={reason.image.alt}
+            fill
+            sizes={sizes}
+            style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+            className="object-cover"
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
-/** A reason's words: its title and one paragraph. */
-function ReasonText({ reason, row }: { reason: Reason; row: (typeof ROW)[number] }) {
+const ROW = "relative grid grid-cols-4 gap-x-6 md:grid-cols-12";
+
+/** One person on stage: a tall photo off the right edge, the title at its largest. */
+function OnePerson({ reason }: { reason: Reason }) {
   return (
-    <div data-tile="type" className={cn("relative col-span-4 md:col-span-4 md:row-start-1", row.text)}>
-      <div data-dot-clear className="relative flex flex-col gap-5">
-        <h3 className="text-title font-medium text-balance">{reason.title}</h3>
-        {reason.body && <p className="max-w-md text-lead text-ink-300">{reason.body}</p>}
+    <div data-dot-scene="recede" className={cn(ROW, "items-center gap-y-10")}>
+      <PhotoFray image={reason.image} photoSide="right" salt={1} />
+      <figure data-tile="photo" className="col-span-4 -mr-6 ml-6 md:col-span-6 md:col-start-7 md:row-start-1 md:ml-0">
+        <Photo reason={reason} className="aspect-4/5 mask-fray-l" sizes="(min-width: 768px) 50vw, 100vw" />
+      </figure>
+      <div data-tile="type" className="relative col-span-4 md:col-span-6 md:col-start-1 md:row-start-1">
+        <div data-dot-clear className="flex flex-col gap-6 md:gap-8">
+          <h3 className="text-statement font-medium text-balance md:text-display">{reason.title}</h3>
+          {reason.body && <p className="max-w-md text-lead text-ink-300">{reason.body}</p>}
+        </div>
       </div>
     </div>
   );
 }
 
+/** Everyone at the tables: the words first, then the room from edge to edge. */
+function WholeRoom({ reason }: { reason: Reason }) {
+  return (
+    <div data-dot-scene="recede" className="flex flex-col gap-10 md:gap-16">
+      <div data-tile="type">
+        <div data-dot-clear className={cn(ROW, "items-baseline gap-y-4")}>
+          <h3 className="col-span-4 text-title font-medium text-balance md:col-span-5">{reason.title}</h3>
+          {reason.body && (
+            <p className="col-span-4 max-w-md text-lead text-ink-300 md:col-span-5 md:col-start-8">{reason.body}</p>
+          )}
+        </div>
+      </div>
+      <figure data-tile="photo" className="-mx-6">
+        <Photo reason={reason} className="aspect-4/3 md:aspect-2/1" sizes="100vw" heads />
+      </figure>
+    </div>
+  );
+}
+
 /**
- * The day, after the theme statement: the three reasons to come as
- * photographs, each with its title and one paragraph opposite. The date, venue
- * and tickets stay in the hero and the venue section, so nothing is said twice
- * in a row. Airy like the rest of the page: open space between the rows, no
- * tile surfaces, no type over photos, no rules.
+ * Someone met: the paragraph is the picture, set large, beside a small photo
+ * with the title at its foot. The title never sits above the paragraph, where
+ * it would read as an eyebrow.
+ */
+function TwoPeople({ reason }: { reason: Reason }) {
+  return (
+    <div data-dot-scene="recede" className={cn(ROW, "gap-y-10")}>
+      <div className="col-span-4 grid grid-cols-2 items-end gap-x-6 gap-y-6 md:col-span-3 md:flex md:flex-col md:items-start">
+        <figure data-tile="photo" className="md:w-full">
+          <Photo reason={reason} className="aspect-square" sizes="(min-width: 768px) 25vw, 50vw" />
+        </figure>
+        <h3 data-tile="type" className="text-heading font-medium text-balance">
+          <span data-dot-clear>{reason.title}</span>
+        </h3>
+      </div>
+      {reason.body && (
+        <p data-tile="type" className="col-span-4 text-title font-medium text-pretty md:col-span-7 md:col-start-6 md:text-display">
+          <span data-dot-clear>{reason.body}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Each reason has its own shape, in the order Studio lists them. */
+const BEATS = [OnePerson, WholeRoom, TwoPeople];
+/** Between them the page's dots cross the open space, one side to the other. */
+const CROSSINGS = ["left", "right"];
+
+/**
+ * The day, after the hero: the three reasons to come. Each is a title, one
+ * paragraph and a photograph, but no two are built alike (owner: the sections
+ * felt repetitive in type and image). One person large, then the whole room,
+ * then two people. What parts them is open space with the dot field moving
+ * through it, never a line. The date, venue and tickets stay in the hero and
+ * the venue section, so nothing is said twice in a row.
  *
  * It assembles as it scrolls in, the page's one set piece: each photo opens
  * from a thin slit while the image inside settles from a slight zoom; the text
- * beside it rises after. Photos then drift a little inside their
+ * rises after. Photos then drift a little inside their
  * frames as the page moves; the frames themselves never move or tilt. Under
  * reduced motion, or without JS, every tile is simply there.
  */
@@ -120,17 +170,21 @@ export function TheDay({ reasons }: { reasons: Reason[] }) {
     { scope: ref, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
-  const shown = reasons.slice(0, ROW.length);
+  const shown = reasons.slice(0, BEATS.length);
 
   return (
-    <div ref={ref} className="flex flex-col gap-y-20 overflow-x-clip md:gap-y-32">
-      {shown.map((reason, i) => (
-        <div key={i} className="relative grid grid-cols-4 items-center gap-x-6 gap-y-8 md:grid-cols-12">
-          <PhotoFray image={reason.image} photoSide={ROW[i].photoSide} salt={i + 1} />
-          <ReasonPhoto reason={reason} className={ROW[i].photo} fray={ROW[i].fray} />
-          <ReasonText reason={reason} row={ROW[i]} />
-        </div>
-      ))}
+    <div ref={ref} className="overflow-x-clip">
+      {shown.map((reason, i) => {
+        const Beat = BEATS[i];
+        return (
+          <Fragment key={i}>
+            {i > 0 && <div aria-hidden data-dot-scene={CROSSINGS[i - 1]} className="h-64 md:h-96" />}
+            <div className="px-6">
+              <Beat reason={reason} />
+            </div>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }
