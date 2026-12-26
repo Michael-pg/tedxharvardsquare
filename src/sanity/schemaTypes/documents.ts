@@ -523,7 +523,7 @@ export const speaker = defineType({
       group: "lineup",
       type: "string",
       description:
-        "Speakers and artists get a portrait and their own page. Performers are credited in one line under their edition.",
+        "Speakers and artists get a portrait and their own page; artists are labelled Artist and show no talk. Performers are credited in one line under their edition.",
       options: {
         list: [
           { title: "Speaker", value: "speaker" },

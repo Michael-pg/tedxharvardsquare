@@ -298,7 +298,8 @@ export async function getSpeaker(slug: Slug): Promise<Speaker | undefined> {
 
 /**
  * The speaker archive: every Flagship speaker and artist (not performers) with their talk
- * and edition year, newest edition first, then in lineup order.
+ * and edition year, newest edition first, then in lineup order. Artists never
+ * carry a talk, even when Studio still holds one for them.
  */
 const archiveFilter = `_type == "speaker" && track == "flagship" && kind in ["speaker", "artist"]`;
 
@@ -306,9 +307,9 @@ const speakerWithTalkFields = `
   ${speakerFields},
   "editionYear": edition->year,
   "editionStatus": edition->status,
-  "talk": *[_type == "talk" && references(^._id)][0]{
+  "talk": select(kind != "artist" => *[_type == "talk" && references(^._id)][0]{
     "slug": slug.current, title, workingTitle, premise, videoUrl, "still": ${image("still")}
-  }
+  })
 `;
 
 export async function getSpeakerArchive(): Promise<SpeakerWithTalk[]> {

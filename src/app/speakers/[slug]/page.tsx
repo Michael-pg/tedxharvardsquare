@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/speakers/[slug]">
   const event = speaker.editionYear ? `TEDxHarvardSquare ${speaker.editionYear}` : "TEDxHarvardSquare";
   const lead = speaker.talk
     ? `${speaker.name} at ${event}: “${speaker.talk.title}”.`
-    : `${speaker.name} at ${event}.`;
+    : `${speaker.name}${speaker.kind === "artist" ? ", artist" : ""} at ${event}.`;
   return pageMetadata({
     title: speaker.name,
     description: [lead, speaker.shortBio ?? (speaker.bio && firstSentence(speaker.bio))]
@@ -58,7 +58,7 @@ export default async function SpeakerPage({ params }: PageProps<"/speakers/[slug
   if (!speaker) notFound();
 
   const videoId = youTubeId(speaker.talk?.videoUrl);
-  const role = speaker.title ?? (speaker.kind === "artist" ? copy.artistLabel : undefined);
+  const role = speaker.title;
   const sameEdition = archive.filter((s) => s.editionYear === speaker.editionYear && s.slug !== speaker.slug);
 
   return (

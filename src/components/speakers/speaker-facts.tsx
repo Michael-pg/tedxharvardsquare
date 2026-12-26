@@ -16,11 +16,12 @@ export type SpeakerLabels = Pick<
 export const DOT = "\u00a0· ";
 
 /**
- * The event, how to say the name, the pronouns and the home city, as one line under the
+ * "Artist" where it applies, the event, how to say the name, the pronouns and the home city, as one line under the
  * name rather than a table. Each part shows only when it is filled in Studio.
  */
 export function SpeakerByline({ speaker, year, labels }: { speaker: Speaker; year?: number; labels: SpeakerLabels }) {
   const parts = [
+    speaker.kind === "artist" && labels.artistLabel,
     year && `TEDxHarvardSquare ${year}`,
     speaker.pronunciation && `${labels.pronunciationLabel}: ${speaker.pronunciation}`,
     speaker.pronouns,
