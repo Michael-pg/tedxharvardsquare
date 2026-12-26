@@ -770,3 +770,11 @@ wins), with a little red dust always slipping off the very edge; leaving,
 it loosens again. The pointer combs strays back. Desktop only; phones keep
 the plain photo. Checked on a local mock at 1440px (synthetic stage photo,
 since Sanity is unreachable here); the real photos are worth a look.
+
+### 2026-12-26 — Flagship ticket line
+
+The venue section said "Tickets are not on sale yet" even with a ticket link
+set, because it only looked at the edition's "What's included" list. It now
+shows the new `onSale` line ("Tickets are on sale now.") once the edition has a
+ticket link. The newsletter link's default text no longer promises early access;
+if Studio holds the old text (Pages → Flagship → Connections), change it there.

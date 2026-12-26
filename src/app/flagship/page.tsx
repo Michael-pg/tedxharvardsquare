@@ -127,7 +127,7 @@ export default async function FlagshipPage() {
         </ul>
       ) : (
         <p className="max-w-md text-body text-ink-200">
-          {words.notOnSale}
+          {edition.ticketUrl ? words.onSale : words.notOnSale}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

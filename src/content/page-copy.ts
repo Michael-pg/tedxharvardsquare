@@ -34,6 +34,7 @@ export const pageCopy = {
     mapsLabel: "Open in Maps",
     ticketsHeading: "Tickets",
     notOnSale: "Tickets are not on sale yet. Join the early-access list to hear first.",
+    onSale: "Tickets are on sale now.",
     questionsLabel: "Questions",
     editionsHeading: "Over the years",
     editionsIntro: "Every Flagship so far, and its talks.",
@@ -47,7 +48,7 @@ export const pageCopy = {
     connectionsSponsorTitle: "Partner with us",
     connectionsSponsorBody: "Support the day and meet the people in the room.",
     connectionsListTitle: "Hear first",
-    connectionsListBody: "Early access and announcements, by email.",
+    connectionsListBody: "Speakers, House events and announcements, by email.",
   },
   housePage: {
     title: "House",

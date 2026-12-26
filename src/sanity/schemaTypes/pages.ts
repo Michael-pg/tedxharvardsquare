@@ -159,7 +159,13 @@ export const flagshipPage = defineType({
     copyField(
       "notOnSale",
       "Not on sale yet",
-      "Shown in place of the edition's \"What's included\" list until that is filled in.",
+      "Shown until the edition has a ticket link (Flagship → Editions → Ticket link). The edition's \"What's included\" list, if filled in, takes its place.",
+      { fieldset: "venue", rows: 2 },
+    ),
+    copyField(
+      "onSale",
+      "On sale",
+      "Replaces the line above once the edition has a ticket link. The edition's \"What's included\" list, if filled in, takes its place.",
       { fieldset: "venue", rows: 2 },
     ),
     copyField("questionsLabel", "Questions button", "Links to the FAQ.", { fieldset: "venue" }),
