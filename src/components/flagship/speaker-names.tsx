@@ -11,7 +11,7 @@ import {
 } from "@/components/speakers/speaker-card";
 import { useSpeakerDialog } from "@/components/speakers/speaker-dialog";
 import type { SpeakerLabels } from "@/components/speakers/speaker-facts";
-import { objectPosition } from "@/lib/object-position";
+import { PORTRAIT_FOCUS, objectPosition } from "@/lib/object-position";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,7 +58,7 @@ export function SpeakerNames({
               >
                 <span
                   className={cn(
-                    "text-statement font-medium transition-colors duration-fast",
+                    "text-statement font-medium transition-colors duration-hover",
                     active === null || active === speaker.slug
                       ? "text-foreground"
                       : "text-muted",
@@ -87,7 +87,7 @@ export function SpeakerNames({
                     alt=""
                     fill
                     sizes="25vw"
-                    style={{ objectPosition: objectPosition(shown.headshot) }}
+                    style={{ objectPosition: objectPosition(shown.headshot.focus, PORTRAIT_FOCUS) }}
                     className="object-cover"
                   />
                 )}

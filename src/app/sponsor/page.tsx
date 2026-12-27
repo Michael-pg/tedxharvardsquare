@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PhotoHero } from "@/components/site/photo-hero";
@@ -9,6 +8,7 @@ import { SquareLink } from "@/components/ui/square-link";
 import { getPageCopy, getPartners, getSiteSettings, getSponsorPage, type Image as ImageContent } from "@/content";
 import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
+import { Photo } from "@/components/ui/photo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [copy, labels] = await Promise.all([getPageCopy("sponsorPage"), getPageCopy("siteSettings")]);
@@ -23,20 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
  * All on black: the headline and a first ask over a photo (`PhotoHero`), the pitch set beside two photos of
  * the room, current partners, then the ask.
  */
-/** A photo of the room at a fixed crop, square to the grid. */
-const Photo = ({ image, ratio, sizes }: { image: ImageContent; ratio: string; sizes: string }) => (
-  <div className={`relative overflow-hidden bg-ink-900 ${ratio}`}>
-    <Image
-      src={image.src}
-      alt={image.alt}
-      fill
-      sizes={sizes}
-      style={{ objectPosition: `${(image.focus?.x ?? 0.5) * 100}% ${(image.focus?.y ?? 0.5) * 100}%` }}
-      className="object-cover"
-    />
-  </div>
-);
-
 export default async function SponsorPage() {
   const [site, page, copy, partners] = await Promise.all([
     getSiteSettings(),
@@ -64,14 +50,14 @@ export default async function SponsorPage() {
 
         {/* The pitch, each paragraph beside a photo of the room. */}
         {lead && (
-          <section aria-label="Why partner with us" className="px-6 py-24 md:py-40">
+          <section aria-label="Why partner with us" className="px-6 py-section">
             <div className="grid grid-cols-4 gap-x-6 gap-y-10 md:grid-cols-12 md:gap-y-16">
               <Reveal as="p" className="col-span-4 text-title font-medium text-balance md:col-span-7 md:row-start-1">
                 {lead}
               </Reveal>
               {pitchPhotos[0] && (
                 <Reveal className="col-span-3 col-start-2 md:col-span-4 md:col-start-9 md:row-start-1">
-                  <Photo image={pitchPhotos[0]} ratio="aspect-4/5" sizes="(min-width: 768px) 33vw, 75vw" />
+                  <Photo image={pitchPhotos[0]} className="aspect-4/5" sizes="(min-width: 768px) 33vw, 75vw" />
                 </Reveal>
               )}
               {rest.length > 0 && (
@@ -85,7 +71,7 @@ export default async function SponsorPage() {
               )}
               {pitchPhotos[1] && (
                 <Reveal className="col-span-4 md:col-span-6 md:col-start-1 md:row-start-2">
-                  <Photo image={pitchPhotos[1]} ratio="aspect-3/2" sizes="(min-width: 768px) 50vw, 100vw" />
+                  <Photo image={pitchPhotos[1]} className="aspect-3/2" sizes="(min-width: 768px) 50vw, 100vw" />
                 </Reveal>
               )}
             </div>
@@ -93,7 +79,7 @@ export default async function SponsorPage() {
         )}
 
         {logoPartners.length > 0 && (
-          <section aria-labelledby="partners-title" className="px-6 pb-24 md:pb-40">
+          <section aria-labelledby="partners-title" className="px-6 pb-section">
             <Reveal as="h2" className="mb-10 text-display font-medium md:mb-14">
               <span id="partners-title">{copy.partnersHeading}</span>
             </Reveal>
@@ -104,7 +90,7 @@ export default async function SponsorPage() {
         )}
 
         {/* The ask. Partners never shape the program; the TEDx licence says so. */}
-        <section aria-labelledby="sponsor-ask" className="flex flex-col items-center px-6 py-24 text-center md:py-40">
+        <section aria-labelledby="sponsor-ask" className="flex flex-col items-center px-6 py-section text-center">
           <Reveal as="h2" className="max-w-4xl text-display font-medium text-balance wrap-anywhere">
             <span id="sponsor-ask">{copy.ask}</span>
           </Reveal>
@@ -112,7 +98,7 @@ export default async function SponsorPage() {
             <SquareLink href={copy.ctaUrl}>{copy.ctaLabel}</SquareLink>
             <a
               href={mailto}
-              className="text-body text-ink-300 underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-foreground hover:decoration-brand"
+              className="text-body text-ink-300 link-underline decoration-ink-600 hover:text-foreground"
             >
               {site.contactEmail}
             </a>

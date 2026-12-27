@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HalftonePhoto } from "@/components/home/halftone-photo";
 import type { Image as ImageContent } from "@/content/types";
+import { PORTRAIT_FOCUS, objectPosition } from "@/lib/object-position";
 
 /**
  * A speaker portrait that arrives as a print and develops into a photograph.
@@ -43,7 +44,7 @@ export function PrintedPortrait({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  const focus = image.focus ?? { x: 0.5, y: 0.3 };
+  const focus = image.focus ?? PORTRAIT_FOCUS;
 
   useGSAP(
     () => {
@@ -89,11 +90,11 @@ export function PrintedPortrait({
           fill
           priority={priority}
           sizes={sizes}
-          style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+          style={{ objectPosition: objectPosition(focus) }}
           className={cn(
             "object-cover",
             !color &&
-              "grayscale transition duration-slow ease-out-quart group-hover:scale-103 group-hover:grayscale-0 group-focus-visible:grayscale-0",
+              "grayscale transition duration-hover ease-out-quart group-hover:scale-103 group-hover:grayscale-0 group-focus-visible:grayscale-0",
           )}
         />
       </div>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import type { Image as ImageContent } from "@/content";
+import { objectPosition } from "@/lib/object-position";
 
 /**
  * The first screen of a supporting page (Sponsor, About): the title at the top
@@ -22,7 +23,6 @@ export function PhotoHero({
   /** The buttons. */
   children?: ReactNode;
 }) {
-  const focus = image?.focus ?? { x: 0.5, y: 0.5 };
   return (
     <header className="relative isolate min-h-svh overflow-hidden px-6 pt-28 pb-12 md:pt-40">
       {image && (
@@ -33,7 +33,7 @@ export function PhotoHero({
             fill
             priority
             sizes="(min-width: 768px) 75vw, 100vw"
-            style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+            style={{ objectPosition: objectPosition(image.focus) }}
             className="object-cover"
           />
           {/* Black toward the title: from above on phones, from the left on

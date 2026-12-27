@@ -73,7 +73,7 @@ export function SpeakerLinks({ speaker, className }: { speaker: Speaker; classNa
             target="_blank"
             rel="noopener noreferrer"
             className={cn(
-              "inline-flex h-12 items-center gap-3 border px-4 text-body font-medium transition-colors duration-fast",
+              "inline-flex h-12 items-center gap-3 border px-4 text-body font-medium transition-colors duration-hover",
               i === 0
                 ? "border-foreground bg-foreground text-background hover:border-brand hover:bg-brand hover:text-foreground"
                 : "border-ink-500 hover:border-foreground",

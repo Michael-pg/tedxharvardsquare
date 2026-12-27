@@ -32,13 +32,13 @@ export function SquareLink({
       secondary: "border-ink-400 bg-ink-50 text-ink-950 hover:border-ink-950",
     },
   };
-  const className = `group inline-flex h-13 items-center justify-between gap-8 border px-4.5 text-body font-medium transition-colors duration-fast ${variants[tone][variant]}`;
+  const className = `group inline-flex h-13 items-center justify-between gap-8 border px-4.5 text-body font-medium transition-colors duration-hover ${variants[tone][variant]}`;
   const content = (
     <>
       {children}
       <Arrow
         aria-hidden="true"
-        className="size-4 transition-transform duration-fast ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-4 transition-transform duration-hover ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
       />
     </>
   );

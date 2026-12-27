@@ -88,7 +88,7 @@ export default async function SpeakersPage() {
         {/* The title starts at the top left, the opposite corner from Flagship's:
             this is a page beneath it. The next edition's faces sit low on the
             right and fade out toward the words. */}
-        <header className="relative -mx-6 mb-24 min-h-svh overflow-hidden px-6 pt-28 pb-12 md:mb-40 md:pt-40">
+        <header className="relative -mx-6 mb-section min-h-svh overflow-hidden px-6 pt-28 pb-12 md:pt-40">
           <FacesInDots
             images={faces}
             className="absolute top-1/3 -right-12 bottom-0 left-1/5 md:top-1/6 md:right-0 md:left-1/2"

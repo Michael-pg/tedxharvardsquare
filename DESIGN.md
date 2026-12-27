@@ -6,6 +6,11 @@ designing or building any page or component. Tokens live in
 
 When this file and the code disagree, fix one of them in the same PR.
 
+**Where things are written down.** This file holds the rules. `docs/PROGRESS.md`
+→ Decisions holds who decided what and when. A comment at the top of each
+component says why it is built the way it is. `npm run lint` rejects hand-typed
+values and direct GSAP imports. The plans in `docs/*-PLAN.md` are history.
+
 ---
 
 ## 1. Principles
@@ -97,7 +102,9 @@ for the logo only.
 
 | Token | Size (fluid) | Use |
 | --- | --- | --- |
+| `text-mega` | 72 → 288px | Home's one-line headline (`FitHeadline`); "Speakers" on Flagship from `md`. |
 | `text-hero` | 48 → 152px | The one hero line per page. |
+| `text-statement` | 40 → 116px | Large running statements: the motto, the theme, the venue and date, the years in "Over the years". |
 | `text-display` | 36 → 72px | Page titles (`h1` on inner pages). |
 | `text-title` | 28 → 44px | Section titles, dialog names. |
 | `text-heading` | 20 → 24px | Item titles: speakers, questions. |
@@ -121,7 +128,18 @@ for the logo only.
 - **Gutters:** `px-6` (24px) on every page, at every width. The header uses the same gutter so the lockup lines up with page content.
 - **Inner page header:** `pt-40 md:pt-56`, `h1` → lead (no eyebrow), then
   `mb-20 md:mb-28` before content.
-- **Sections:** `py-24 md:py-40`, separated by that space and nothing else.
+- **Sections:** `py-section` (96px, 160px from `md`), or `pt-`/`pb-section` where
+  only one side needs it. Separated by that space and nothing else.
+- **Chapters on Flagship:** `pt-chapter` (176px, 288px from `md`) into "Over the
+  years" and "The people in the room"; the same total sits above Speakers. "The
+  day" (Ideas from outside your field, More than talks, Someone to build with)
+  is **one section**: don't separate its three parts (owner, 2026-12-26).
+- **Neighbouring sections should not look alike** (owner, same day: Flagship felt
+  repetitive in type and image). Before adding one, look at what is above and
+  below it, on a phone too. If both are a photo with a title under it, change
+  one: type alone, a photo off the edge, the heading before the photo.
+- **One inner edge:** in a 12-column row that splits in half, the right side
+  starts at column 7.
 - **Widths:** headers `max-w-4xl`, lists `max-w-5xl`, prose `max-w-3xl`.
 - **Grids:** 1 → 2 (`sm`) → 3 (`lg`) columns; `gap-x-8 gap-y-16`. Use a grid
   only when items are genuinely parallel (a lineup); otherwise, a list.
@@ -148,6 +166,9 @@ for the logo only.
 - **Real event photography only.** Stage photos lead; audience photos support.
 - **Never the same photo twice.** Pages without their own photos in Studio draw
   from `src/content/event-photos.ts`; each frame there is used once.
+- **Cropping:** every photo keeps its Studio hotspot in view through
+  `objectPosition` (`lib/object-position.ts`), never a formula in the component.
+  Without a hotspot, photos rest at the middle and portraits a little higher.
 - **Speaker portraits:** 4:5, `object-cover`, **greyscale → colour** on
   hover/focus. Consistent crop, face in the upper third.
 - **Hero sequence:** exactly **six landscape** photos (the scroll timing and
@@ -167,8 +188,9 @@ for the logo only.
 
 - GSAP only, imported from `@/lib/gsap`. Reach for `<Reveal>` and
   `<SplitReveal>` before writing a bespoke tween.
-- **Durations:** `fast` 0.3s (hovers, toggles) · `base` 0.6s (entrances,
-  panels) · `slow` 1.2s (hero moments). **Easing:** `power3.out` default,
+- **Durations:** `hover` 0.15s (CSS hovers) · `fast` 0.3s (toggles, the menu) ·
+  `base` 0.6s (entrances, panels) · `slow` 1.2s (hero moments, cross-fades). In
+  CSS: `duration-hover` and so on; in GSAP: `timing.duration`. **Easing:** `power3.out` default,
   `expo.out` for arrivals, `power2.inOut` for open/close.
 - Motion should suggest, not shove: entrance travel ≤ 24px.
 - **Dots are home's loudest voice.** Other pages that use the page-wide
@@ -199,7 +221,13 @@ for the logo only.
 | `SiteFooter` | `components/site/site-footer.tsx` | One row: sign-up (early access + Substack) beside four link columns (Programs, Organization, Follow, Policies). Then Cambridge clock / back to top / ©, the TEDx licence line (required wording), and the lockup at 85% width over `FooterGlow` — a 2D-canvas red halftone that rises from the bottom, hints up toward the links, and swells under the pointer. No divider lines. Render on every page after `</main>`. |
 | `GlassButton` | `components/ui/glass-button.tsx` | Only over the WebGL layer. |
 | `Reveal` / `SplitReveal` | `components/motion/` | Default entrances. |
-| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its theme and year as one line, with no list of facts. In the dialog: name large (one line when it fits), title, links as buttons, then talk, summary and bio. Every portrait is the same size, so nobody looks more important (owner, 2026-12-26): two columns on phones, three from `md`, the second set lower. Flagship uses the same `SpeakerCard` on phones. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail dialog with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
+| `Photo` | `components/ui/photo.tsx` | Any still photograph: a square frame, cropped to its hotspot. Shape it with `className` (`aspect-4/5`). |
+| `SquareLink` | `components/ui/square-link.tsx` | The site's button. One solid button per section; the rest `variant="secondary"`. |
+| `TextLink` | `components/ui/text-link.tsx` | The second choice beside a `SquareLink`, or the one action in a quiet row. Tall enough to tap. |
+| `SpeakerArchive` | `components/speakers/` | Every edition on one page. Each opens on its theme and year as one line, with no list of facts. In the dialog: name large (one line when it fits), title, links as buttons, then talk, summary and bio. Every portrait is the same size, so nobody looks more important (owner, 2026-12-26): two columns on phones, three from `md`, the second set lower. Flagship uses the same `SpeakerCard` on phones. A card is a name and a talk, nothing else. Performers are credited under the lineup. Detail panel (`useSpeakerDialog`) with YouTube embed, prev/next (and ← →) through the whole archive, `#slug` deep links. |
+| `useSpeakerDialog` | `components/speakers/speaker-dialog.tsx` | The one speaker panel, for any page that lists speakers. It closes back to the page it opened on, at the same scroll position (owner, 2026-12-26). The panel, its backdrop and the photo fade in together. |
+| `EditionList` | `components/flagship/` | "Over the years": type alone, the year large in grey like the one beside Speakers. |
+| `Connections` | `components/flagship/` | "The people in the room": the photo off the left edge, then full-width link rows. On phones the heading comes before the photo. |
 | `PhotoHero` | `components/site/` | First screen of Sponsor and About: title top left (`text-hero` on phones, `text-display` from `md`: a full sentence at hero size is too much on a desktop) with its action, and a photo low on the right that fades to black toward the words. Home and Flagship set their titles at the bottom; the opposite corner marks a page beneath them, as on Speakers. Use it for any new supporting page. |
 | `FacesInDots` | `components/speakers/` | The newest lineup's faces in soft, coarse red dots, one at a time, equal turns, low on the right of the Speakers hero and fading out toward the title. |
 | `SpeakerTags` | `components/speakers/` | Year, "Artist" and the talk's first topic, as small tags in the corner of a speaker's portrait. The only tags on the site. |
@@ -215,8 +243,11 @@ Shared patterns:
   portraits, never lettering.
 - **Link buttons** under a speaker's name (`SpeakerLinks`): square like
   `SquareLink`, the first solid, the rest outlined.
-- **Inline links:** `underline decoration-rule underline-offset-4`, decoration
-  turns `brand` on hover.
+- **Inline links:** `link-underline`: a quiet underline that turns `brand` on
+  hover. Add `decoration-ink-500` or `-600` where it needs to stand out more.
+- **Dot surfaces** share their arithmetic (`lib/dot-math.ts`), drawing
+  (`lib/dot-batch.ts`) and pointer trail (`lib/pointer-trail.ts`). Don't copy
+  those into a component.
 - **Dialogs:** native `<dialog>`, `ink-900` panel, `border-rule`, close on
   button, Escape, and backdrop click. From `md` up the panel is one fixed size
   (`max-w-5xl`, `max-h-dialog`): media pinned left, text scrolling inside its
@@ -239,7 +270,8 @@ Shared patterns:
 
 ## 10. Ship checklist (every page)
 
-- [ ] Uses only ramp tokens — no arbitrary values.
+- [ ] Uses only ramp tokens, `py-section` and shared components; `npm run lint` passes.
+- [ ] No section looks like the one above or below it, on a phone too.
 - [ ] Contrast passes (no small red text).
 - [ ] Every image has correct alt text.
 - [ ] Keyboard: every control reachable, visible focus, dialogs trap and restore focus.

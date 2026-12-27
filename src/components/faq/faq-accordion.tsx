@@ -66,7 +66,7 @@ function FaqItem({ item, number }: { item: Faq; number: number }) {
           <span
             aria-hidden
             className={cn(
-              "mt-1 w-8 shrink-0 text-small tabular-nums transition-colors duration-fast md:w-12",
+              "mt-1 w-8 shrink-0 text-small tabular-nums transition-colors duration-hover md:w-12",
               open ? "text-foreground" : "text-muted",
             )}
           >
@@ -74,7 +74,7 @@ function FaqItem({ item, number }: { item: Faq; number: number }) {
           </span>
           <span
             className={cn(
-              "min-w-0 flex-1 text-heading font-medium text-balance wrap-break-word transition-colors duration-fast",
+              "min-w-0 flex-1 text-heading font-medium text-balance wrap-break-word transition-colors duration-hover",
               open ? "text-foreground" : "text-ink-200 group-hover:text-foreground",
             )}
           >

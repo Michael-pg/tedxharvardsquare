@@ -204,7 +204,7 @@ export default async function FlagshipPage() {
 
         {/* Every Flagship so far, a row each: proof, just before the ask. */}
         {pastEditions.length > 0 && (
-          <section id="editions" data-dot-scene="drift" aria-labelledby="editions-title" className="px-6 pt-32 md:-scroll-mt-40 md:pt-72">
+          <section id="editions" data-dot-scene="drift" aria-labelledby="editions-title" className="px-6 pt-chapter -scroll-mt-12 md:-scroll-mt-40">
             <Reveal as="h2" className="mb-12 text-title font-medium md:mb-20">
               <span id="editions-title" data-dot-clear>{words.editionsHeading}</span>
             </Reveal>
@@ -213,7 +213,7 @@ export default async function FlagshipPage() {
         )}
 
         {/* The people in the room, and the ways to stay among them. */}
-        <section data-dot-scene="gather" aria-labelledby="connections-title" className="px-6 pt-44 pb-24 md:pt-72 md:pb-40">
+        <section data-dot-scene="gather" aria-labelledby="connections-title" className="px-6 pt-chapter pb-section">
           <Connections
             heading={words.connectionsHeading}
             image={copy?.audienceImage}
@@ -223,7 +223,7 @@ export default async function FlagshipPage() {
 
         {/* Tickets on their own only when there is no venue to set them in. */}
         {edition && !showVenue && (
-          <section aria-labelledby="tickets-title" className="px-6 py-20 md:py-32">
+          <section aria-labelledby="tickets-title" className="px-6 py-section">
             <div className="grid grid-cols-4 gap-x-6 gap-y-10 md:grid-cols-12">
               <Reveal as="h2" className="col-span-4 text-display font-medium md:col-span-6">
                 <span id="tickets-title">{words.ticketsHeading}</span>

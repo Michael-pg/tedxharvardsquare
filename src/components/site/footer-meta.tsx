@@ -50,12 +50,12 @@ export function BackToTop({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
-      className="group inline-flex min-h-6 items-center gap-2 text-small text-ink-300 transition-colors duration-fast hover:text-foreground"
+      className="group inline-flex min-h-6 items-center gap-2 text-small text-ink-300 transition-colors duration-hover hover:text-foreground"
     >
       {label}
       <ArrowUp
         aria-hidden="true"
-        className="size-4 transition-transform duration-fast ease-out-quart group-hover:-translate-y-0.5"
+        className="size-4 transition-transform duration-hover ease-out-quart group-hover:-translate-y-0.5"
       />
     </button>
   );

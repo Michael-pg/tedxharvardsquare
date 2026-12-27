@@ -13,7 +13,7 @@ const components: PortableTextComponents = {
     link: ({ value, children }) => {
       const href: string = value?.href ?? "";
       const className =
-        "text-foreground underline decoration-rule underline-offset-4 transition-colors hover:decoration-brand";
+        "text-foreground link-underline";
       return href.startsWith("/") ? (
         <Link href={href} className={className}>
           {children}

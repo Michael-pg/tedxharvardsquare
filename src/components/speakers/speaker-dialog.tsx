@@ -8,7 +8,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { youTubeId } from "@/lib/youtube";
 import { YouTubeEmbed } from "@/components/ui/youtube-embed";
 import type { Image as ImageContent, SpeakerWithTalk } from "@/content/types";
-import { objectPosition } from "@/lib/object-position";
+import { PORTRAIT_FOCUS, objectPosition } from "@/lib/object-position";
 import { SpeakerFacts, SpeakerLinks, SpeakerName, SpeakerTags, type SpeakerLabels } from "./speaker-facts";
 
 const speakerPath = (slug: string) => `/speakers/${slug}`;
@@ -173,7 +173,7 @@ export function useSpeakerDialog({
         "m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-foreground",
         "open:flex md:items-center md:justify-center md:p-8",
         "backdrop:bg-ink-950/85 backdrop:backdrop-blur-sm",
-        "backdrop:transition-opacity backdrop:duration-(--duration-base) backdrop:ease-in-out-quad starting:open:backdrop:opacity-0 motion-reduce:backdrop:transition-none",
+        "backdrop:transition-opacity backdrop:duration-base backdrop:ease-in-out-quad starting:open:backdrop:opacity-0 motion-reduce:backdrop:transition-none",
       ].join(" ")}
     >
       {open ? (
@@ -267,8 +267,8 @@ function PanelPhoto({ image, sizes }: { image: ImageContent; sizes: string }) {
       fill
       sizes={sizes}
       onLoad={() => setLoaded(true)}
-      style={{ objectPosition: objectPosition(image) }}
-      className={`object-cover transition-opacity duration-(--duration-base) ${loaded ? "opacity-100" : "opacity-0"}`}
+      style={{ objectPosition: objectPosition(image.focus, PORTRAIT_FOCUS) }}
+      className={`object-cover transition-opacity duration-base ${loaded ? "opacity-100" : "opacity-0"}`}
     />
   );
 }
@@ -290,14 +290,14 @@ function StepButton({
       onClick={() => speaker && onStep(speaker.slug)}
       aria-label={speaker ? `${direction === "prev" ? "Previous" : "Next"}: ${speaker.name}` : undefined}
       className={[
-        "group flex min-w-0 flex-1 items-center gap-3 px-6 py-4 text-small text-ink-300 transition-colors duration-fast",
+        "group flex min-w-0 flex-1 items-center gap-3 px-6 py-4 text-small text-ink-300 transition-colors duration-hover",
         "hover:text-foreground disabled:pointer-events-none disabled:opacity-30",
         direction === "next" ? "flex-row-reverse text-right" : "",
       ].join(" ")}
     >
       <Arrow
         aria-hidden
-        className={`size-4 shrink-0 transition-transform duration-fast ${direction === "prev" ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`}
+        className={`size-4 shrink-0 transition-transform duration-hover ${direction === "prev" ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`}
       />
       <span className="truncate">{speaker ? speaker.name : direction === "prev" ? "Previous" : "Next"}</span>
     </button>

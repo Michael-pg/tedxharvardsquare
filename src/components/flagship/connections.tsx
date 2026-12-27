@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 import type { Image as ContentImage } from "@/content/types";
+import { Photo } from "@/components/ui/photo";
 
 export type Connection = { title: string; href: string };
 
@@ -22,7 +22,6 @@ export function Connections({
   image?: ContentImage;
   links: Connection[];
 }) {
-  const focus = image?.focus ?? { x: 0.5, y: 0.5 };
   return (
     <div className="grid grid-cols-4 gap-x-6 gap-y-10 md:grid-cols-12">
       <Reveal as="h2" className={cn("col-span-4 text-display font-medium text-balance", image ? "md:col-span-6 md:col-start-7 md:self-end" : "md:col-span-9")}>
@@ -30,16 +29,7 @@ export function Connections({
       </Reveal>
       {image && (
         <Reveal className="col-span-4 -ml-6 md:col-span-5 md:col-start-1 md:row-span-2 md:row-start-1">
-          <div className="relative aspect-4/5 overflow-hidden bg-ink-900">
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              sizes="(min-width: 768px) 42vw, 100vw"
-              style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
-              className="object-cover"
-            />
-          </div>
+          <Photo image={image} className="aspect-4/5" sizes="(min-width: 768px) 42vw, 100vw" />
         </Reveal>
       )}
       {links.length > 0 && (
@@ -57,7 +47,7 @@ export function Connections({
                     <span data-dot-clear className="text-heading font-medium text-balance">{link.title}</span>
                     <Arrow
                       aria-hidden="true"
-                      className="size-5 shrink-0 text-muted transition-colors duration-fast group-hover:text-foreground group-focus-visible:text-foreground"
+                      className="size-5 shrink-0 text-muted transition-colors duration-hover group-hover:text-foreground group-focus-visible:text-foreground"
                     />
                   </Link>
                 </li>

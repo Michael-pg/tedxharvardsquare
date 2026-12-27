@@ -45,9 +45,9 @@ export function YouTubeEmbed({
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 size-full object-cover opacity-80 transition-opacity duration-fast group-hover:opacity-100"
+            className="absolute inset-0 size-full object-cover opacity-80 transition-opacity duration-hover group-hover:opacity-100"
           />
-          <span className="absolute bottom-0 left-0 flex size-14 items-center justify-center bg-foreground text-background transition-colors duration-fast group-hover:bg-brand group-hover:text-foreground group-focus-visible:bg-brand group-focus-visible:text-foreground">
+          <span className="absolute bottom-0 left-0 flex size-14 items-center justify-center bg-foreground text-background transition-colors duration-hover group-hover:bg-brand group-hover:text-foreground group-focus-visible:bg-brand group-focus-visible:text-foreground">
             <Play aria-hidden="true" className="size-5 fill-current" />
           </span>
         </button>

@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import type { Image as ImageContent } from "@/content";
 import { HalftonePhoto } from "./halftone-photo";
+import { PHOTO_FOCUS, objectPosition } from "@/lib/object-position";
 
 /**
  * A Flagship speaker that arrives the way portraits do on the speakers page
@@ -23,7 +24,7 @@ import { HalftonePhoto } from "./halftone-photo";
 export function FlagshipPhoto({ image, className }: { image: ImageContent; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  const focus = image.focus ?? { x: 0.5, y: 0.5 };
+  const focus = image.focus ?? PHOTO_FOCUS;
   const print = { ...image, alt: "" };
 
   useGSAP(
@@ -58,7 +59,7 @@ export function FlagshipPhoto({ image, className }: { image: ImageContent; class
           alt={image.alt}
           fill
           sizes="(min-width: 768px) 50vw, 100vw"
-          style={{ objectPosition: `${focus.x * 100}% ${focus.y * 100}%` }}
+          style={{ objectPosition: objectPosition(focus) }}
           className="object-cover contrast-125 grayscale"
         />
       </div>

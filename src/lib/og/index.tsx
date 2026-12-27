@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { hash, smoothstep } from "@/lib/dot-math";
 
 /**
  * The share card every page's `opengraph-image.tsx` renders: the lockup, a
@@ -15,16 +16,6 @@ const BRAND = "#eb0028";
 const INK_950 = "#08080a";
 const INK_50 = "#f7f7f9";
 const INK_400 = "#85858f";
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-/** Stable per-cell random in [0, 1), the same hash as the dot field. */
-const hash = (i: number, j: number, k: number) => {
-  const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 /**
  * The halftone as an SVG: dot size carries the gradient, ordered and red at

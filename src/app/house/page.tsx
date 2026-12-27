@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SplitReveal } from "@/components/motion/split-reveal";
@@ -15,25 +14,12 @@ import {
 } from "@/content";
 import { eventPhotos } from "@/content/event-photos";
 import { pageMetadata } from "@/lib/metadata";
+import { Photo } from "@/components/ui/photo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy("housePage");
   return pageMetadata({ title: copy.title, description: copy.seoDescription, path: "/house" });
 }
-
-/** A photo at a fixed crop that keeps the Studio hotspot in frame. */
-const Photo = ({ image, className, sizes }: { image: ImageContent; className: string; sizes: string }) => (
-  <div className={`relative overflow-hidden bg-ink-900 ${className}`}>
-    <Image
-      src={image.src}
-      alt={image.alt}
-      fill
-      sizes={sizes}
-      style={{ objectPosition: `${(image.focus?.x ?? 0.5) * 100}% ${(image.focus?.y ?? 0.5) * 100}%` }}
-      className="object-cover"
-    />
-  </div>
-);
 
 /**
  * House: the year-round programme, with the same standing as Flagship. Events
@@ -86,15 +72,8 @@ export default async function HousePage() {
         </header>
 
         {feature && (
-          <Reveal className="relative aspect-4/3 w-full overflow-hidden bg-ink-900 md:aspect-21/9">
-            <Image
-              src={feature.src}
-              alt={feature.alt}
-              fill
-              sizes="100vw"
-              style={{ objectPosition: `${(feature.focus?.x ?? 0.5) * 100}% ${(feature.focus?.y ?? 0.5) * 100}%` }}
-              className="object-cover"
-            />
+          <Reveal>
+            <Photo image={feature} className="aspect-4/3 md:aspect-21/9" sizes="100vw" />
           </Reveal>
         )}
 
@@ -120,7 +99,7 @@ export default async function HousePage() {
           </section>
         )}
 
-        <section aria-label="Upcoming House events" className="px-6 py-24 md:py-40">
+        <section aria-label="Upcoming House events" className="px-6 py-section">
           <div className="max-w-5xl">
             <Reveal as="h2" className="mb-10 text-title font-medium">
               {copy.upcomingHeading}
@@ -147,7 +126,7 @@ export default async function HousePage() {
         </section>
 
         {past.length > 0 && (
-          <section aria-label="Past House events" className="px-6 pb-24 md:pb-40">
+          <section aria-label="Past House events" className="px-6 pb-section">
             <div className="max-w-5xl">
               <Reveal as="h2" className="mb-10 text-title font-medium">
                 {copy.pastHeading}
